@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ХАЙП АРЕНА — Игровой портал</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg: #E6F0FA;
+      --card: #FFFFFF;
+      --border: #D0E2F5;
+      --text: #182230;
+      --muted: #6C7F99;
+      --blue: #2B87F3;
+      --blue-dark: #1A6CD1;
+      --gold: #F5B82E;
+      --green: #27AE60;
+      --red: #EB5757;
+      --header-bg: #1E1D2B;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background: #12151C;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+    .top-bar {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .top-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .top-title { font-weight: 900; font-size: 16px; letter-spacing: 0.8px; text-transform: uppercase; }
+    .status-strip { padding: 10px 14px 4px; display: flex; align-items: center; gap: 8px; }
+    .league-pill {
+      flex: 1;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .shield-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #27AE60;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .cups-info { flex: 1; }
+    .cups-row { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px; }
+    .mini-bar { height: 5px; background: #DCE8F5; border-radius: 4px; margin-top: 3px; overflow: hidden; }
+    .mini-bar-fill { height: 100%; background: #27AE60; border-radius: 4px; transition: width 0.3s; }
+    .coin-badge {
+      background: #FFF6DC;
+      border: 1.5px solid #F3D17A;
+      border-radius: 16px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #8C5E00;
+    }
+    .wheel-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: conic-gradient(#FF5E5E, #FFBD39, #27AE60, #2B87F3, #9B51E0, #FF5E5E);
+      border: 2.5px solid #fff;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wheel-btn::after {
+      content: "★";
+      background: #fff;
+      color: #F5B82E;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tasks-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      position: relative;
+      cursor: pointer;
+    }
+    .red-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      background: var(--red);
+      border: 2px solid #fff;
+      border-radius: 50%;
+    }
+    .online-row { padding: 4px 16px 8px; font-size: 12px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .green-dot { width: 8px; height: 8px; background: #27AE60; border-radius: 50%; display: inline-block; }
+    .admin-pill-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E3F0FF 100%);
+      color: #1565C0;
+      border: 2px solid #2B87F3;
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      text-shadow: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .section { padding: 6px 14px; }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(24, 34, 48, 0.04);
+      margin-bottom: 12px;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #3B96FF 0%, #1F78E5 100%);
+      color: #fff;
+      border: none;
+      border-bottom: 3px solid #155BB5;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #FFD24C 0%, #F5B014 100%);
+      color: #3D2800;
+      border: none;
+      border-bottom: 3px solid #C98A00;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .btn-green {
+      background: linear-gradient(180deg, #34C759 0%, #249E42 100%);
+      color: #fff;
+      border: none;
+      border-bottom: 3px solid #197530;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-soft {
+      background: #EBF3FC;
+      color: var(--blue-dark);
+      border: 1.5px solid #CBE0F7;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .recent-row { display: flex; align-items: center; gap: 10px; overflow-x: auto; padding: 4px 14px 10px; }
+    .recent-label { font-size: 11px; font-weight: 700; color: var(--muted); min-width: 52px; line-height: 1.2; }
+    .avatar-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px; cursor: pointer; }
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #D6E4F2;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .avatar-name { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .clan-banner {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin: 0 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 14px; }
+    .game-tile {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .game-icon-box {
+      width: 100%;
+      height: 92px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .pin-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: #2B87F3;
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+    .game-title { font-weight: 800; font-size: 15px; }
+    .game-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .hero-stage {
+      background: radial-gradient(circle at 50% 35%, #2ECC71 0%, #145A32 100%);
+      padding: 16px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+    .hero-top-row { display: flex; justify-content: space-between; align-items: center; }
+    .character-box {
+      margin: 10px auto 6px;
+      width: 120px;
+      height: 126px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .char-body { font-size: 66px; line-height: 1; z-index: 2; }
+    .podium {
+      width: 96px;
+      height: 22px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #B8D4F2 100%);
+      border-radius: 50%;
+      border-bottom: 4px solid #6BA2E0;
+      margin-top: -8px;
+    }
+    .nick-banner {
+      margin: 10px 14px;
+      background: repeating-linear-gradient(45deg, #B71C1C, #B71C1C 10px, #D32F2F 10px, #D32F2F 20px);
+      border: 2px solid #FFCDD2;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFD54F;
+      font-weight: 900;
+      font-size: 16px;
+      text-shadow: 0 2px 0 #4A0000;
+      gap: 6px;
+    }
+    .like-pill {
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      text-shadow: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .studio-room {
+      background: linear-gradient(180deg, #1A1635 0%, #2D235C 65%, #3D2E7C 100%);
+      border-radius: 20px;
+      padding: 16px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+      border: 2px solid #5B46B5;
+      margin-bottom: 12px;
+    }
+    .neon-sign {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 2px solid #FF2A85;
+      color: #FF85B8;
+      padding: 3px 12px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 12px;
+      box-shadow: 0 0 12px #FF2A85;
+    }
+    .studio-setup {
+      margin-top: 68px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      font-size: 40px;
+      padding-bottom: 8px;
+      border-bottom: 6px solid #4A3994;
+    }
+    .boost-btn {
+      position: absolute;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      width: 54px;
+      height: 54px;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+      animation: popFloat 0.8s infinite alternate;
+      z-index: 20;
+    }
+    .boost-x2 { background: radial-gradient(circle, #38B6FF, #0066CC); }
+    .boost-x5 { background: radial-gradient(circle, #FFD700, #FF5500); width: 62px; height: 62px; font-size: 19px; }
+    @keyframes popFloat {
+      from { transform: scale(0.95) translateY(0); }
+      to { transform: scale(1.08) translateY(-6px); }
+    }
+    .segment-tabs {
+      display: flex;
+      background: #DCE8F5;
+      border-radius: 16px;
+      padding: 4px;
+      margin: 10px 14px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active { background: #fff; color: var(--text); }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 4px 10px;
+      z-index: 60;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--blue); }
+    .nav-icon { font-size: 20px; }
+    .nav-center-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-top: -18px;
+      border: 4px solid #fff;
+    }
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 440px;
+      margin: 0 auto;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+    }
+    .loader-portal { background: linear-gradient(180deg, #1E1D2B 0%, #122640 100%); }
+    .loader-studio { background: radial-gradient(circle, #3A1C71 0%, #140B29 100%); }
+    .loader-sea    { background: radial-gradient(circle, #0B3B2E 0%, #041A14 100%); }
+    .loader-land   { background: linear-gradient(135deg, #1B1440 0%, #3D1860 100%); }
+    .loader-cards  { background: radial-gradient(circle, #145A32 0%, #092B17 100%); }
+    .loader-goal   { background: radial-gradient(circle, #1E8449 0%, #0E3E22 100%); }
+    .loader-anim-box {
+      width: 105px;
+      height: 105px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      margin-bottom: 16px;
+    }
+    .loader-bar-wrap {
+      width: 80%;
+      height: 10px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+    .loader-bar-fill { height: 100%; width: 0%; background: #FFD24C; border-radius: 10px; }
+    .modal-screen {
+      position: fixed;
+      inset: 0;
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--bg);
+      z-index: 120;
+      overflow-y: auto;
+      padding-bottom: 30px;
+      display: none;
+    }
+    .modal-screen.open { display: block; }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      background: #CBE0F7;
+      padding: 8px;
+      border-radius: 16px;
+      margin: 10px 0;
+    }
+    .board-cell {
+      aspect-ratio: 1;
+      background: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; }
+    .input-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+    .admin-grid-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="auth-screen" class="modal-screen open" style="z-index:250; display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div class="card" style="width:100%; text-align:center; padding:24px;">
+      <div style="font-size:52px; margin-bottom:8px;">🔥</div>
+      <h2 style="font-size:24px; font-weight:900;">ХАЙП АРЕНА</h2>
+      <p style="font-size:13px; color:var(--muted); margin:6px 0 16px;">Введи свой ник, чтобы получить ID и подключиться к реальным игрокам онлайн</p>
+      <input type="text" id="auth-nick-input" class="input-box" placeholder="Твой никнейм..." maxlength="15" style="margin-bottom:12px;" />
+      <button class="btn-gold" onclick="registerPlayer()">Войти в ХАЙП АРЕНУ 🚀</button>
+    </div>
+  </div>
+  <div id="loader-screen" class="loader-overlay loader-portal hidden">
+    <div class="loader-anim-box" id="loader-icon">🎮</div>
+    <h2 id="loader-title" style="font-size:22px; font-weight:900;">ХАЙП АРЕНА</h2>
+    <p id="loader-sub" style="font-size:13px; opacity:0.85; margin-top:4px;">Подключение к MQTT...</p>
+    <div class="loader-bar-wrap"><div class="loader-bar-fill" id="loader-fill"></div></div>
+    <div style="font-size:12px; opacity:0.75;" id="loader-percent">0%</div>
+  </div>
+  <div class="app-shell">
+    <div class="top-bar">
+      <button class="top-btn" onclick="openModal('modal-rank')" title="Путь к славе">🛡️</button>
+      <div class="top-title">ХАЙП АРЕНА</div>
+      <button class="top-btn" onclick="openModal('modal-friends')" title="Друзья и ID">👥</button>
+    </div>
+    <div id="global-status">
+      <div class="status-strip">
+        <div class="league-pill" onclick="openModal('modal-rank')">
+          <div class="shield-icon">🛡</div>
+          <div class="cups-info">
+            <div class="cups-row">
+              <span>🏆 <span id="ui-cups">0</span></span>
+              <span style="font-size:11px; color:#27AE60;">Путь</span>
+            </div>
+            <div class="mini-bar"><div class="mini-bar-fill" id="ui-cups-bar" style="width: 15%"></div></div>
+          </div>
+          <div class="coin-badge">🪙 <span id="ui-coins">250</span></div>
+        </div>
+        <button class="wheel-btn" onclick="openModal('modal-wheel')"><span class="red-dot" id="wheel-dot"></span></button>
+        <button class="tasks-btn" onclick="openModal('modal-tasks')">Задания<span class="red-dot"></span></button>
+      </div>
+      <div class="online-row">
+        <span class="green-dot"></span>
+        <span><b id="ui-real-online">1</b> реальных игроков онлайн</span>
+        <span style="margin-left:auto; font-size:11px;" id="mqtt-status-text">MQTT...</span>
+      </div>
+    </div>
+    <div id="tab-games" class="tab-content">
+      <div class="recent-row" id="live-players-strip">
+        <div class="recent-label">Сейчас<br>в сети</div>
+        <div class="avatar-chip" onclick="openModal('modal-friends')">
+          <div class="avatar-circle" style="background:#fff; color:#2B87F3;">+</div>
+          <div class="avatar-name">Позвать</div>
+        </div>
+      </div>
+      <div class="clan-banner" onclick="openModal('modal-clan')">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:22px;">🏆</span>
+          <div>
+            <div style="font-weight:800; font-size:16px;" id="home-clan-title">Кланы (Сквады)</div>
+            <div style="font-size:12px; color:var(--muted);" id="home-clan-sub">Создай свой клан за 100 монет</div>
+          </div>
+        </div>
+        <div style="font-size:18px;">🛡️⚡🔥 ›</div>
+      </div>
+      <div class="games-grid">
+        <div class="game-tile" onclick="launchGame('goalrush')">
+          <div class="game-icon-box" style="background:linear-gradient(135deg,#2ECC71,#1E8449);">⚽<span class="pin-badge">📌</span></div>
+          <div class="game-title">GoalRush</div>
+          <div class="game-sub">Футбол (+5 🏆)</div>
+        </div>
+        <div class="game-tile" onclick="launchGame('territory')">
+          <div class="game-icon-box" style="background:linear-gradient(135deg,#8E44AD,#4A235A);">🗺️<span class="pin-badge">📌</span></div>
+          <div class="game-title">Захват земли</div>
+          <div class="game-sub">Карта кланов (+5 🏆)</div>
+        </div>
+        <div class="game-tile" onclick="launchGame('cards')">
+          <div class="game-icon-box" style="background:linear-gradient(135deg,#E74C3C,#922B21);">🃏<span class="pin-badge">📌</span></div>
+          <div class="game-title">Карты 4×</div>
+          <div class="game-sub">Стол на 4 (+5 🏆)</div>
+        </div>
+        <div class="game-tile" onclick="launchGame('seabattle')">
+          <div class="game-icon-box" style="background:linear-gradient(135deg,#2B87F3,#154360);">🚢<span class="pin-badge">📌</span></div>
+          <div class="game-title">Морской бой</div>
+          <div class="game-sub">Дуэль 1×1 (+5 🏆)</div>
+        </div>
+      </div>
+      <div class="section" style="margin-top:12px;">
+        <div class="card row-between" style="background:linear-gradient(90deg,#231942 0%,#3F2B96 100%); color:#fff; border:none;">
+          <div>
+            <div style="font-weight:800; font-size:15px;">🎥 Моя Студия и Канал</div>
+            <div style="font-size:12px; opacity:0.85;">Подписчики: <b id="home-subs">0</b> • Укрась комнату!</div>
+          </div>
+          <button class="btn-gold" style="width:auto; padding:8px 14px;" onclick="openStudioWithLoader()">Войти</button>
+        </div>
+      </div>
+    </div>
+    <div id="tab-tournaments" class="tab-content hidden">
+      <div class="segment-tabs">
+        <button class="seg-btn active" id="seg-tourn" onclick="switchTournSeg('tourn')">Турниры</button>
+        <button class="seg-btn" id="seg-top" onclick="switchTournSeg('top')">Топ игроков</button>
+      </div>
+      <div id="view-tourn" class="section">
+        <div class="card">
+          <div class="row-between" style="font-size:12px; color:var(--muted); font-weight:700;">
+            <span>Скоро • 19:00</span><span style="background:#EBF3FC; color:#2B87F3; padding:3px 8px; border-radius:10px;">через 42 мин</span>
+          </div>
+          <h3 style="font-size:18px; font-weight:900; margin:8px 0;">⚽ Кубок ХАЙП АРЕНЫ</h3>
+          <div style="background:#FFF8E1; border:1.5px solid #FFE082; border-radius:14px; padding:10px; font-size:13px; margin-bottom:10px;">
+            🥇 <b>Золотой пояс + 200 монет</b> • 🥈 150 • 🥉 100
+          </div>
+          <button class="btn-soft" style="width:100%;" onclick="this.innerText='🔔 Напоминание включено!'">🔔 Напомнить о старте</button>
+        </div>
+      </div>
+      <div id="view-top" class="section hidden">
+        <div class="card">
+          <div class="row-between" style="padding:8px 0; border-bottom:1px solid #EEF4FA; font-weight:800;"><span>#1 • Ваня Б. 👑</span><span>48 624 🏆</span></div>
+          <div class="row-between" style="padding:8px 0; border-bottom:1px solid #EEF4FA; font-weight:800;"><span>#2 • SR [TIGR]</span><span>40 824 🏆</span></div>
+          <div class="row-between" style="padding:8px 0; font-weight:800;"><span>#3 • Любовь</span><span>40 751 🏆</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-chats" class="tab-content hidden section">
+      <h2 style="font-size:20px; font-weight:900; margin-bottom:10px;">🌐 Общий чат (MQTT Live)</h2>
+      <div class="card">
+        <div id="chat-messages" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; font-size:13px;">
+          <div style="background:#F1F6FC; padding:8px 10px; border-radius:12px;"><b>Система:</b> Добро пожаловать в ХАЙП АРЕНУ!</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="chat-input" class="input-box" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
+          <button class="btn-primary" style="width:auto;" onclick="sendChatMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+    <div id="tab-shop" class="tab-content hidden section">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h2 style="font-size:20px; font-weight:900;">Магазин</h2>
+        <div class="coin-badge">🪙 <span id="shop-coins">250</span></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800; font-size:15px; margin-bottom:10px;">😎 Эмоции и образы</div>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;" id="shop-emotions"></div>
+      </div>
+    </div>
+    <div id="tab-me" class="tab-content hidden">
+      <div class="hero-stage">
+        <div class="hero-top-row">
+          <div class="coin-badge">🪙 <span id="me-coins">250</span></div>
+          <div style="background:rgba(0,0,0,0.35); padding:4px 10px; border-radius:12px; font-size:12px; font-weight:800;" id="me-id-badge">ID: 0000001</div>
+        </div>
+        <div class="character-box">
+          <div class="char-body" id="me-avatar">🧑‍💻</div>
+          <div class="podium"></div>
+        </div>
+        <div style="font-size:12px;">Канал: <b id="me-subs">0</b> подписчиков</div>
+      </div>
+      <div class="nick-banner">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="me-nick">Игрок</span>
+          <button id="admin-nick-badge" class="admin-pill-btn hidden" onclick="openModal('modal-admin')">🛡️ ADMIN</button>
+        </div>
+        <div class="like-pill" onclick="likeOwnStudio()">❤️ <span id="me-likes">0</span></div>
+      </div>
+      <div class="section">
+        <div class="card row-between">
+          <div>
+            <div style="font-weight:800; font-size:14px;">🆔 Мой ID аккаунта</div>
+            <div style="font-size:12px; color:var(--muted);">Используется для друзей и админки</div>
+          </div>
+          <b style="font-size:16px; letter-spacing:1px; color:#2B87F3;" id="me-id-big">0000001</b>
+        </div>
+        <div class="card row-between">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:30px;">🎥</span>
+            <div>
+              <div style="font-weight:800; font-size:15px;">Моя Студия и Канал</div>
+              <div style="font-size:12px; color:var(--muted);">Стрим 10 мин + ускорение x2 / x5</div>
+            </div>
+          </div>
+          <button class="btn-primary" style="width:auto; padding:9px 14px;" onclick="openStudioWithLoader()">🏠 Войти</button>
+        </div>
+        <div class="card row-between">
+          <div>
+            <div style="font-weight:800; font-size:14px;">🛡️ Панель администратора</div>
+            <div style="font-size:12px; color:var(--muted);">Вход по секретному паролю</div>
+          </div>
+          <button class="btn-soft" onclick="promptAdminLogin()">Открыть</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('games', this)"><span class="nav-icon">🎮</span><span>Игры</span></button>
+      <button class="nav-item" onclick="switchTab('tournaments', this)"><span class="nav-icon">🏆</span><span>Турниры</span></button>
+      <button class="nav-item" onclick="switchTab('chats', this)"><div class="nav-center-circle">💬</div><span>Чаты</span></button>
+      <button class="nav-item" onclick="switchTab('shop', this)"><span class="nav-icon">🛍️</span><span>Магазин</span></button>
+      <button class="nav-item" onclick="switchTab('me', this)"><span class="nav-icon">👤</span><span>Я</span></button>
+    </div>
+  </div>
+  <div id="modal-rank" class="modal-screen">
+    <div class="top-bar">
+      <button class="top-btn" onclick="closeModal('modal-rank')">‹</button>
+      <div class="top-title">ПУТЬ К СЛАВЕ</div>
+      <div class="coin-badge">🏆 <span id="rank-cups">0</span></div>
+    </div>
+    <div class="section">
+      <div class="card" style="background:#EEF6FF; text-align:center;">
+        <div style="font-size:13px; color:var(--muted); font-weight:700;">Победа в любой игре даёт <b>+5 🏆</b> к рейтингу</div>
+      </div>
+      <div id="glory-road-list"></div>
+    </div>
+  </div>
+  <div id="modal-admin" class="modal-screen">
+    <div class="top-bar" style="background:#0D47A1;">
+      <button class="top-btn" onclick="closeModal('modal-admin')">‹</button>
+      <div class="top-title">🛡️ АДМИН-ПАНЕЛЬ</div>
+      <div style="font-size:12px; font-weight:800;">ID: <span id="admin-self-id">0000001</span></div>
+    </div>
+    <div class="section">
+      <div class="card" style="border-color:#EB5757;">
+        <div style="font-weight:900; font-size:15px; color:#C0392B; margin-bottom:6px;">🔨 Бан / Разбан игрока по ID</div>
+        <input type="text" id="adm-ban-id" class="input-box" placeholder="Введи ID (например: 0000002)" maxlength="7" />
+        <div class="admin-grid-btns">
+          <button class="btn-primary" style="background:#EB5757; border-bottom-color:#B03A2E;" onclick="adminBanPlayer(true)">Забанить ID</button>
+          <button class="btn-soft" onclick="adminBanPlayer(false)">Разбанить ID</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">Забаненные ID: <b id="adm-banned-list">нет</b></div>
+      </div>
+      <div class="card" style="border-color:#2B87F3;">
+        <div style="font-weight:900; font-size:15px; color:#1565C0; margin-bottom:6px;">🎯 Кому изменить показатели?</div>
+        <input type="text" id="adm-target-id" class="input-box" placeholder="Пусто = СЕБЕ, или введи ID игрока" maxlength="7" />
+      </div>
+      <div class="card">
+        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">🪙 Монеты (добавить / убавить)</div>
+        <input type="number" id="adm-coins-val" class="input-box" placeholder="Количество монет" />
+        <div class="admin-grid-btns">
+          <button class="btn-green" onclick="adminModifyStat('coins', 1)">+ Добавить</button>
+          <button class="btn-soft" style="color:#C0392B;" onclick="adminModifyStat('coins', -1)">- Убавить</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">🏆 Рейтинг (добавить / убавить)</div>
+        <input type="number" id="adm-cups-val" class="input-box" placeholder="Количество рейтинга" />
+        <div class="admin-grid-btns">
+          <button class="btn-green" onclick="adminModifyStat('cups', 1)">+ Добавить</button>
+          <button class="btn-soft" style="color:#C0392B;" onclick="adminModifyStat('cups', -1)">- Убавить</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">📺 Подписчики канала (добавить / убавить)</div>
+        <input type="number" id="adm-subs-val" class="input-box" placeholder="Количество подписчиков" />
+        <div class="admin-grid-btns">
+          <button class="btn-green" onclick="adminModifyStat('subs', 1)">+ Добавить</button>
+          <button class="btn-soft" style="color:#C0392B;" onclick="adminModifyStat('subs', -1)">- Убавить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="modal-studio" class="modal-screen">
+    <div class="top-bar">
+      <button class="top-btn" onclick="closeModal('modal-studio')">‹</button>
+      <div class="top-title">МОЯ СТУДИЯ И КАНАЛ</div>
+      <div class="coin-badge">🪙 <span id="studio-coins">250</span></div>
+    </div>
+    <div class="section">
+      <div class="studio-room" id="studio-canvas">
+        <div class="neon-sign">ON AIR • LIVE</div>
+        <div style="position:absolute; top:46px; right:14px; font-size:12px; font-weight:800; background:rgba(0,0,0,0.4); padding:4px 8px; border-radius:10px;">
+          ❤️ <span id="studio-likes">0</span> лайков
+        </div>
+        <div class="studio-setup">
+          <span id="item-light">💡</span>
+          <span id="item-pc">💻</span>
+          <span id="item-chair">🪑</span>
+          <span id="item-pet"></span>
+        </div>
+        <div id="boost-layer"></div>
+      </div>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:6px;">
+          <span style="font-weight:800; font-size:15px;">📹 Стрим / Видео (10:00)</span>
+          <span style="font-size:12px; font-weight:800; color:#2B87F3;">Подписчики: <span id="studio-subs">0</span></span>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Лови в комнате кнопки <b>x2</b> (часто) и <b>x5</b> (редко) для ускорения таймера стрима!
+        </div>
+        <div id="stream-idle">
+          <button class="btn-primary" onclick="startStream10Min()">▶ Запустить стрим на 10:00</button>
+        </div>
+        <div id="stream-active" class="hidden">
+          <div class="row-between" style="background:#EEF4FA; padding:10px 14px; border-radius:14px; margin-bottom:8px;">
+            <span style="font-weight:800; color:#EB5757;">🔴 ЭФИР</span>
+            <span style="font-weight:900; font-size:18px;" id="stream-timer">10:00</span>
+            <span style="font-size:12px; font-weight:800; color:#27AE60;" id="stream-speed-badge">x1</span>
+          </div>
+          <div class="mini-bar" style="height:8px;"><div class="mini-bar-fill" id="stream-progress" style="width:0%; background:#EB5757;"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800; font-size:15px; margin-bottom:8px;">🛋️ Украсить комнату (монеты не фармятся)</div>
+        <div id="studio-shop-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+  <div id="modal-clan" class="modal-screen">
+    <div class="top-bar">
+      <button class="top-btn" onclick="closeModal('modal-clan')">‹</button>
+      <div class="top-title">КЛАНЫ</div>
+      <div class="coin-badge">🪙 <span id="clan-coins">250</span></div>
+    </div>
+    <div class="section" id="clan-create-view">
+      <div class="card">
+        <h3 style="font-size:18px; font-weight:900; margin-bottom:10px;">Создать клан (100 🪙)</h3>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="new-clan-name" class="input-box" placeholder="Название клана" maxlength="14" style="flex:2;" />
+          <input type="text" id="new-clan-tag" class="input-box" placeholder="ТЕГ" maxlength="4" style="flex:1; text-transform:uppercase;" />
+        </div>
+        <button class="btn-gold" onclick="createClan()">Создать клан за 🪙 100</button>
+      </div>
+    </div>
+    <div class="section hidden" id="clan-dashboard-view">
+      <div class="card" style="background:linear-gradient(135deg, #2B87F3 0%, #154360 100%); color:#fff;">
+        <div style="font-size:20px; font-weight:900;" id="my-clan-title">Клан</div>
+        <div style="font-size:12px; opacity:0.9;">Уровень 1 • Лига сквадов</div>
+      </div>
+    </div>
+  </div>
+  <div id="modal-wheel" class="modal-screen">
+    <div class="top-bar">
+      <button class="top-btn" onclick="closeModal('modal-wheel')">‹</button>
+      <div class="top-title">КОЛЕСО ФОРТУНЫ</div>
+      <div class="coin-badge">🪙 <span id="wheel-coins">250</span></div>
+    </div>
+    <div class="section" style="text-align:center;">
+      <div class="card">
+        <div style="font-size:64px; margin:16px 0;">🎡</div>
+        <button class="btn-gold" id="spin-btn" onclick="spinWheel()">Крутить бесплатно!</button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-tasks" class="modal-screen">
+    <div class="top-bar">
+      <button class="top-btn" onclick="closeModal('modal-tasks')">‹</button>
+      <div class="top-title">ЗАДАНИЯ</div>
+      <div class="coin-badge">🪙 <span id="tasks-coins">250</span></div>
+    </div>
+    <div class="section">
+      <div class="card row-between">
+        <div><b>🏆 Вход в ХАЙП АРЕНУ</b><br><span style="font-size:12px; color:#27AE60;">Готово!</span></div>
+        <button class="btn-green" onclick="claimTask(this, 25)">+25 🪙</button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-friends" class="modal-screen">
+    <div class="top-bar">
+      <button class="top-btn" onclick="closeModal('modal-friends')">‹</button>
+      <div class="top-title">ДРУЗЬЯ И ID</div>
+      <div></div>
+    </div>
+    <div class="section">
+      <div class="card row-between">
+        <span>Мой ID аккаунта:</span>
+        <b id="friends-my-id">0000001</b>
+      </div>
+    </div>
+  </div>
+  <div id="modal-gameplay" class="modal-screen">
+    <div class="top-bar">
+      <button class="top-btn" onclick="exitGame()">✕</button>
+      <div class="top-title" id="gp-title">ИГРА</div>
+      <div class="coin-badge">🏆 +5 за победу</div>
+    </div>
+    <div id="gp-lobby" class="section" style="text-align:center; padding-top:30px;">
+      <div class="card">
+        <h3>Поиск реальных игроков по MQTT...</h3>
+        <p style="font-size:13px; color:var(--muted); margin:8px 0 14px;" id="gp-lobby-timer">Старт через 5 с • кого не найдём — сыграют боты</p>
+        <button class="btn-primary" onclick="forceStartMatch()">⚡ Начать сейчас</button>
+      </div>
+    </div>
+    <div id="gp-arena" class="section hidden">
+      <div class="card row-between">
+        <span style="font-weight:800;" id="gp-status">Твой ход!</span>
+        <span style="font-weight:900; color:#2B87F3;" id="gp-score">0 / 3</span>
+      </div>
+      <div id="gp-board-container"></div>
+    </div>
+  </div>
+<script>
+  const defaultState = {
+    id: '0000001',
+    nick: 'Игрок',
+    isAdmin: false,
+    coins: 250,
+    cups: 0,
+    subs: 0,
+    likes: 0,
+    claimedGlory: [],
+<script>
+  const defaultState = {
+    id: '0000001',
+    nick: 'Игрок',
+    isAdmin: false,
+    coins: 250,
+    cups: 0,
+    subs: 0,
+    likes: 0,
+    claimedGlory: [],
+    bannedIds: [],
+    clan: null,
+    avatar: '🧑‍💻',
+    studioItems: { light: false, pc: false, chair: false, pet: false },
+    wheelFree: true
+  };
+
+  let state = JSON.parse(localStorage.getItem('hype_arena_state')) || defaultState;
+  function saveState() { localStorage.setItem('hype_arena_state', JSON.stringify(state)); }
+
+  const gloryMilestones = [
+    { req: 5, reward: '🪙 +30 монет', coins: 30 },
+    { req: 25, reward: '🪙 +50 монет', coins: 50 },
+    { req: 50, reward: '😎 Эмоция «Огонь» +75 🪙', coins: 75 }
+  ];
+  for (let r = 100; r <= 1000; r += 100) {
+    gloryMilestones.push({
+      req: r,
+      reward: r === 500 ? '💚 Лига Изумруд +250 🪙' : (r === 1000 ? '💎 Лига Платина +400 🪙' : `🪙 +${100 + r / 5} монет`),
+      coins: r === 500 ? 250 : (r === 1000 ? 400 : Math.floor(100 + r / 5))
+    });
+  }
+  for (let r = 1500; r <= 100000; r += 500) {
+    const isSpecial = r % 5000 === 0;
+    gloryMilestones.push({
+      req: r,
+      reward: isSpecial ? '👑 Элитный рубеж +1 500 🪙' : `🪙 +${300 + Math.floor(r / 100)} монет`,
+      coins: isSpecial ? 1500 : 300 + Math.floor(r / 100)
+    });
+  }
+
+  let mqttClient = null;
+  const onlinePeers = new Map();
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('hype_arena_registered')) {
+      document.getElementById('auth-screen').style.display = 'none';
+      bootApp();
+    }
+  });
+
+  function registerPlayer() {
+    const val = document.getElementById('auth-nick-input').value.trim();
+    if (!val) return showToast('Введи свой никнейм!');
+    state.nick = val;
+    if (!localStorage.getItem('hype_arena_registered')) {
+      state.id = '0000001';
+      localStorage.setItem('hype_arena_registered', '1');
+    }
+    saveState();
+    document.getElementById('auth-screen').style.display = 'none';
+    bootApp();
+  }
+
+  function bootApp() {
+    renderGloryRoad();
+    renderStudioShop();
+    renderShop();
+    updateUI();
+    runUniqueLoader('portal', 'ХАЙП АРЕНА', 'Подключаем реальных игроков по MQTT...', () => connectMQTT());
+  }
+
+  function connectMQTT() {
+    if (typeof mqtt === 'undefined') {
+      document.getElementById('mqtt-status-text').textContent = 'MQTT: офлайн';
+      return;
+    }
+    const clientId = 'hype_' + state.id + '_' + Math.floor(Math.random() * 10000);
+    try {
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId,
+        will: {
+          topic: 'hypearena/presence/' + state.id,
+          payload: JSON.stringify({ id: state.id, online: false }),
+          qos: 0,
+          retain: false
+        }
+      });
+      mqttClient.on('connect', () => {
+        document.getElementById('mqtt-status-text').textContent = 'MQTT: в сети';
+        mqttClient.subscribe('hypearena/presence/+');
+        mqttClient.subscribe('hypearena/chat');
+        mqttClient.subscribe('hypearena/admin');
+        broadcastPresence();
+        setInterval(broadcastPresence, 5000);
+      });
+      mqttClient.on('message', (topic, message) => {
+        const data = JSON.parse(message.toString());
+        if (topic.startsWith('hypearena/presence/')) {
+          if (data.online) onlinePeers.set(data.id, { nick: data.nick, lastSeen: Date.now() });
+          else onlinePeers.delete(data.id);
+          refreshOnlineUI();
+        } else if (topic === 'hypearena/chat') {
+          appendChatMessage(data.nick, data.id, data.text, data.isAdmin);
+        } else if (topic === 'hypearena/admin') {
+          handleAdminCommand(data);
+        }
+      });
+    } catch (e) {
+      document.getElementById('mqtt-status-text').textContent = 'MQTT: локально';
+    }
+  }
+
+  function broadcastPresence() {
+    if (!mqttClient || !mqttClient.connected || state.bannedIds.includes(state.id)) return;
+    mqttClient.publish('hypearena/presence/' + state.id, JSON.stringify({ id: state.id, nick: state.nick, online: true }));
+  }
+
+  function refreshOnlineUI() {
+    const now = Date.now();
+    for (const [id, info] of onlinePeers.entries()) {
+      if (now - info.lastSeen > 15000) onlinePeers.delete(id);
+    }
+    document.getElementById('ui-real-online').textContent = Math.max(1, onlinePeers.size);
+  }
+
+  function promptAdminLogin() {
+    if (state.isAdmin) return openModal('modal-admin');
+    const pass = prompt('Введи пароль администратора:');
+    if (pass === 'Yar01') {
+      state.isAdmin = true;
+      saveState();
+      updateUI();
+      showToast('🛡️ Доступ разрешён! Возле ника появилась кнопка ADMIN');
+      openModal('modal-admin');
+    } else if (pass !== null) {
+      showToast('❌ Неверный пароль!');
+    }
+  }
+
+  function adminBanPlayer(isBan) {
+    const targetId = document.getElementById('adm-ban-id').value.trim();
+    if (!targetId) return showToast('Введи ID игрока (например: 0000002)');
+    if (isBan) {
+      if (!state.bannedIds.includes(targetId)) state.bannedIds.push(targetId);
+    } else {
+      state.bannedIds = state.bannedIds.filter(id => id !== targetId);
+    }
+    saveState();
+    document.getElementById('adm-banned-list').textContent = state.bannedIds.length ? state.bannedIds.join(', ') : 'нет';
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish('hypearena/admin', JSON.stringify({ action: isBan ? 'ban' : 'unban', targetId }));
+    }
+    showToast(isBan ? `🔨 Игрок ID ${targetId} забанен!` : `✅ Игрок ID ${targetId} разбанен!`);
+  }
+
+  function adminModifyStat(field, sign) {
+    const targetId = document.getElementById('adm-target-id').value.trim() || state.id;
+    const inputId = field === 'coins' ? 'adm-coins-val' : (field === 'cups' ? 'adm-cups-val' : 'adm-subs-val');
+    const amount = parseInt(document.getElementById(inputId).value, 10);
+    if (!amount || amount <= 0) return showToast('Введи корректное число!');
+    const delta = amount * sign;
+    if (targetId === state.id) {
+      state[field] = Math.max(0, state[field] + delta);
+      saveState(); updateUI(); renderGloryRoad();
+      showToast(`✅ Себе (ID ${state.id}): ${sign > 0 ? '+' : ''}${delta}`);
+    } else {
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish('hypearena/admin', JSON.stringify({ action: 'modify', targetId, field, delta }));
+      }
+      showToast(`📡 Отправлено игроку ID ${targetId}: ${sign > 0 ? '+' : ''}${delta}`);
+    }
+  }
+
+  function handleAdminCommand(cmd) {
+    if (cmd.targetId !== state.id) return;
+    if (cmd.action === 'ban') {
+      if (!state.bannedIds.includes(state.id)) state.bannedIds.push(state.id);
+      saveState();
+      alert('Ваш аккаунт (ID ' + state.id + ') заблокирован администратором!');
+    } else if (cmd.action === 'unban') {
+      state.bannedIds = state.bannedIds.filter(id => id !== state.id);
+      saveState();
+    } else if (cmd.action === 'modify') {
+      state[cmd.field] = Math.max(0, state[cmd.field] + cmd.delta);
+      saveState(); updateUI(); renderGloryRoad();
+      showToast(`🛡️ Админ изменил ваши показатели: ${cmd.delta > 0 ? '+' : ''}${cmd.delta}`);
+    }
+  }
+
+  function updateUI() {
+    ['ui-coins', 'shop-coins', 'me-coins', 'studio-coins', 'clan-coins', 'wheel-coins', 'tasks-coins'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = state.coins;
+    });
+    document.getElementById('ui-cups').textContent = state.cups;
+    document.getElementById('rank-cups').textContent = state.cups;
+    document.getElementById('home-subs').textContent = state.subs.toLocaleString('ru-RU');
+    document.getElementById('me-subs').textContent = state.subs.toLocaleString('ru-RU');
+    document.getElementById('studio-subs').textContent = state.subs.toLocaleString('ru-RU');
+    document.getElementById('me-likes').textContent = state.likes;
+    document.getElementById('studio-likes').textContent = state.likes;
+    document.getElementById('me-nick').textContent = state.nick;
+    document.getElementById('me-id-badge').textContent = 'ID: ' + state.id;
+    document.getElementById('me-id-big').textContent = state.id;
+    document.getElementById('friends-my-id').textContent = state.id;
+    document.getElementById('admin-self-id').textContent = state.id;
+    document.getElementById('me-avatar').textContent = state.avatar;
+    const admBtn = document.getElementById('admin-nick-badge');
+    if (admBtn) admBtn.classList.toggle('hidden', !state.isAdmin);
+  }
+
+  function renderGloryRoad() {
+    const box = document.getElementById('glory-road-list');
+    if (!box) return;
+    box.innerHTML = gloryMilestones.map(m => {
+      const unlocked = state.cups >= m.req;
+      const claimed = state.claimedGlory.includes(m.req);
+      return `<div class="card row-between" style="${unlocked ? 'border-color:#27AE60;' : ''}">
+        <div><div style="font-weight:900; font-size:15px;">🏆 ${m.req.toLocaleString('ru-RU')} рейтинга</div>
+        <div style="font-size:13px; color:var(--muted); margin-top:2px;">${m.reward}</div></div>
+        ${claimed ? '<span style="color:#27AE60; font-weight:800; font-size:12px;">✓ Забрано</span>'
+          : (unlocked ? `<button class="btn-green" onclick="claimGlory(${m.req}, ${m.coins})">Забрать</button>`
+          : `<span style="font-size:12px; color:var(--muted); font-weight:700;">🔒 Ещё ${m.req - state.cups}</span>`)}
+      </div>`;
+    }).join('');
+  }
+
+  function claimGlory(req, coins) {
+    if (state.claimedGlory.includes(req)) return;
+    state.claimedGlory.push(req);
+    state.coins += coins;
+    saveState(); updateUI(); renderGloryRoad();
+    showToast(`🎉 Награда за ${req} рейтинга получена! +${coins} 🪙`);
+  }
+
+  function runUniqueLoader(type, title, sub, callback) {
+    const loader = document.getElementById('loader-screen');
+    loader.className = 'loader-overlay loader-' + type;
+    const icons = { portal: '🔥', studio: '🎥', sea: '📡', land: '🗺️', cards: '🃏', goal: '⚽' };
+    document.getElementById('loader-title').textContent = title;
+    document.getElementById('loader-sub').textContent = sub;
+    const fill = document.getElementById('loader-fill');
+    const pctEl = document.getElementById('loader-percent');
+    fill.style.width = '0%'; pctEl.textContent = '0%';
+    loader.classList.remove('hidden');
+    const duration = Math.floor(Math.random() * 4000) + 1000;
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const pct = Math.min(100, Math.floor(((Date.now() - start) / duration) * 100));
+      fill.style.width = pct + '%'; pctEl.textContent = pct + '%';
+      if (pct >= 100) { clearInterval(timer); loader.classList.add('hidden'); if (callback) callback(); }
+    }, 50);
+  }
+
+  let streamInterval = null, streamRemaining = 600, streamActive = false;
+  function openStudioWithLoader() {
+    runUniqueLoader('studio', 'МОЯ СТУДИЯ И КАНАЛ', 'Запуск камер и неона...', () => openModal('modal-studio'));
+  }
+
+  function renderStudioShop() {
+    const items = [
+      { key: 'light', name: 'Неоновые софиты', icon: '🌈', price: 80 },
+      { key: 'pc', name: 'ПК с 3 мониторами', icon: '🖥️', price: 150 },
+      { key: 'chair', name: 'Кибер-кресло', icon: '💺', price: 120 },
+      { key: 'pet', name: 'Кот-стример', icon: '🐱', price: 200 }
+    ];
+    document.getElementById('studio-shop-list').innerHTML = items.map(it =>
+      `<div class="row-between" style="background:#F4F8FD;padding:10px;border-radius:14px;">
+        <span><b>${it.icon} ${it.name}</b></span>
+        ${state.studioItems[it.key] ? '<span style="color:#27AE60;font-weight:800;">✓ Куплено</span>'
+          : `<button class="btn-gold" style="width:auto;padding:6px 12px;" onclick="buyStudio('${it.key}',${it.price},'${it.icon}')">🪙 ${it.price}</button>`}
+      </div>`
+    ).join('');
+  }
+
+  function buyStudio(key, price, icon) {
+    if (state.coins < price) return showToast('Не хватает монет!');
+    state.coins -= price; state.studioItems[key] = true;
+    document.getElementById('item-' + key).textContent = icon;
+    saveState(); updateUI(); renderStudioShop();
+    showToast('Комната украшена! Монеты здесь не фармятся 🔥');
+  }
+
+  function likeOwnStudio() { state.likes++; saveState(); updateUI(); showToast('❤️ Лайк добавлен!'); }
+
+  function startStream10Min() {
+    if (streamActive) return;
+    streamActive = true; streamRemaining = 600;
+    document.getElementById('stream-idle').classList.add('hidden');
+    document.getElementById('stream-active').classList.remove('hidden');
+    streamInterval = setInterval(() => {
+      streamRemaining--; updateStreamUI();
+      if (Math.random() < 0.35) spawnBoostBtn();
+      if (streamRemaining <= 0) {
+        clearInterval(streamInterval); streamActive = false;
+        document.getElementById('stream-idle').classList.remove('hidden');
+        document.getElementById('stream-active').classList.add('hidden');
+        state.subs += 350; saveState(); updateUI();
+        showToast('🎉 Стрим завершён! +350 подписчиков!');
+      }
+    }, 1000);
+  }
+
+  function spawnBoostBtn() {
+    const layer = document.getElementById('boost-layer');
+    if (layer.children.length > 1) return;
+    const isX5 = Math.random() < 0.25;
+    const btn = document.createElement('button');
+    btn.className = 'boost-btn ' + (isX5 ? 'boost-x5' : 'boost-x2');
+    btn.textContent = isX5 ? 'x5' : 'x2';
+    btn.style.top = (Math.floor(Math.random() * 80) + 55) + 'px';
+    btn.style.left = (Math.floor(Math.random() * 230) + 20) + 'px';
+    btn.onclick = () => {
+      streamRemaining = Math.max(0, streamRemaining - (isX5 ? 90 : 30));
+      document.getElementById('stream-speed-badge').textContent = isX5 ? 'x5 🔥' : 'x2 ⚡';
+      showToast(isX5 ? '🔥 Ускорение x5 (-1:30)!' : '⚡ Ускорение x2 (-30 сек)!');
+      btn.remove(); updateStreamUI();
+    };
+    layer.appendChild(btn);
+    setTimeout(() => btn.remove(), isX5 ? 2500 : 4000);
+  }
+
+  function updateStreamUI() {
+    const m = Math.floor(streamRemaining / 60), s = streamRemaining % 60;
+    document.getElementById('stream-timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    document.getElementById('stream-progress').style.width = (((600 - streamRemaining) / 600) * 100) + '%';
+  }
+
+  function createClan() {
+    const name = document.getElementById('new-clan-name').value.trim();
+    const tag = document.getElementById('new-clan-tag').value.trim().toUpperCase();
+    if (!name || !tag) return showToast('Введи название и тег!');
+    if (state.coins < 100) return showToast('Нужно 100 монет!');
+    state.coins -= 100; state.clan = { name, tag }; saveState(); updateUI();
+    document.getElementById('clan-create-view').classList.add('hidden');
+    document.getElementById('clan-dashboard-view').classList.remove('hidden');
+    document.getElementById('my-clan-title').textContent = `${name} [${tag}]`;
+    document.getElementById('home-clan-title').textContent = `${name} [${tag}]`;
+    showToast('Клан создан за 100 монет!');
+  }
+
+  function renderShop() {
+    document.getElementById('shop-emotions').innerHTML =
+      `<div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Эмоция «67» 🔥</b><br><button class="btn-gold" style="margin-top:6px;padding:6px;" onclick="buySimple(67)">🪙 67</button></div>
+       <div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Хакер 🥷</b><br><button class="btn-primary" style="margin-top:6px;padding:6px;" onclick="buyAvatar(120,'🥷')">🪙 120</button></div>`;
+  }
+
+  function buySimple(p) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; saveState(); updateUI(); showToast('Куплено!'); }
+  function buyAvatar(p, ic) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; state.avatar = ic; saveState(); updateUI(); showToast('Образ надет!'); }
+  function spinWheel() {
+    if (!state.wheelFree && state.coins < 50) return showToast('Не хватает монет!');
+    if (!state.wheelFree) state.coins -= 50;
+    state.wheelFree = false; state.coins += 100; saveState(); updateUI();
+    document.getElementById('spin-btn').textContent = 'Крутить за 🪙 50';
+    showToast('🎡 Выпало +100 монет!');
+  }
+  function claimTask(btn, c) { state.coins += c; btn.disabled = true; btn.textContent = '✓'; saveState(); updateUI(); showToast('+' + c + ' монет!'); }
+
+  function sendChatMsg() {
+    if (state.bannedIds.includes(state.id)) return showToast('🚫 Вы забанены в чате!');
+    const inp = document.getElementById('chat-input');
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = '';
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish('hypearena/chat', JSON.stringify({ nick: state.nick, id: state.id, text, isAdmin: state.isAdmin }));
+    } else appendChatMessage(state.nick, state.id, text, state.isAdmin);
+  }
+
+  function appendChatMessage(nick, id, text, isAdmin) {
+    const box = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.style.cssText = 'background:#F1F6FC;padding:8px 10px;border-radius:12px;';
+    const badge = isAdmin ? '<span class="admin-pill-btn" style="font-size:9px;padding:1px 5px;">ADMIN</span> ' : '';
+    div.innerHTML = `${badge}<b>${nick}</b> <span style="color:#6C7F99;font-size:11px;">(${id})</span>: ${text}`;
+    box.appendChild(div); box.scrollTop = box.scrollHeight;
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('global-status').style.display = (tab === 'games') ? 'block' : 'none';
+  }
+
+  function switchTournSeg(m) {
+    document.getElementById('seg-tourn').classList.toggle('active', m === 'tourn');
+    document.getElementById('seg-top').classList.toggle('active', m === 'top');
+    document.getElementById('view-tourn').classList.toggle('hidden', m !== 'tourn');
+    document.getElementById('view-top').classList.toggle('hidden', m !== 'top');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function showToast(msg) {
+    const t = document.createElement('div'); t.textContent = msg;
+    Object.assign(t.style, { position:'fixed', bottom:'90px', left:'50%', transform:'translateX(-50%)', background:'#1E1D2B', color:'#fff', padding:'10px 16px', borderRadius:'14px', fontSize:'13px', fontWeight:'700', zIndex:350 });
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+
+  let currentGame = '', lobbyTimer = null;
+  function launchGame(game) {
+    currentGame = game;
+    if (game === 'goalrush') {
+      runUniqueLoader('goal', 'GOALRUSH ARENA', 'Загрузка стадиона...', () => {
+        state.cups += 5; state.coins += 30; saveState(); updateUI(); renderGloryRoad();
+        window.open('https://github.io', '_blank');
+      });
+      return;
+    }
+    const map = {
+      seabattle: ['sea', 'МОРСКОЙ БОЙ', 'Запуск радара флота...'],
+      territory: ['land', 'ЗАХВАТ ТЕРРИТОРИИ', 'Сканирование карты кланов...'],
+      cards: ['cards', 'КАРТЫ 4×', 'Тасовка колоды...']
+    };
+    runUniqueLoader(map[game][0], map[game][1], map[game][2], () => {
+      document.getElementById('gp-title').textContent = map[game][1];
+      document.getElementById('gp-lobby').classList.remove('hidden');
+      document.getElementById('gp-arena').classList.add('hidden');
+      openModal('modal-gameplay');
+      let sec = 5; clearInterval(lobbyTimer);
+      lobbyTimer = setInterval(() => {
+        sec--;
+        document.getElementById('gp-lobby-timer').textContent = `Старт через ${sec} с • кого не найдём — сыграют боты`;
+        if (sec <= 0) forceStartMatch();
+      }, 1000);
+    });
+  }
+
+  function exitGame() {
+    clearInterval(lobbyTimer);
+    closeModal('modal-gameplay');
+  }
+</script>
+</body>
+</html>
