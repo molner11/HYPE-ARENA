@@ -1391,6 +1391,505 @@
     clearInterval(lobbyTimer);
     closeModal('modal-gameplay');
   }
+<script>
+  const defaultState = {
+    id: '0000001',
+    nick: 'Игрок',
+    isAdmin: false,
+    coins: 250,
+    cups: 0,
+    subs: 0,
+    likes: 0,
+    claimedGlory: [],
+    bannedIds: [],
+    clan: null,
+    avatar: '🧑‍💻',
+    studioItems: { light: false, pc: false, chair: false, pet: false },
+    wheelFree: true
+  };
+
+  let state = JSON.parse(localStorage.getItem('hype_arena_state')) || defaultState;
+  function saveState() { localStorage.setItem('hype_arena_state', JSON.stringify(state)); }
+
+  const gloryMilestones = [
+    { req: 5, reward: '🪙 +30 монет', coins: 30 },
+    { req: 25, reward: '🪙 +50 монет', coins: 50 },
+    { req: 50, reward: '😎 Эмоция «Огонь» +75 🪙', coins: 75 }
+  ];
+  for (let r = 100; r <= 1000; r += 100) {
+    gloryMilestones.push({
+      req: r,
+      reward: r === 500 ? '💚 Лига Изумруд +250 🪙' : (r === 1000 ? '💎 Лига Платина +400 🪙' : '🪙 +' + (100 + r / 5) + ' монет'),
+      coins: r === 500 ? 250 : (r === 1000 ? 400 : Math.floor(100 + r / 5))
+    });
+  }
+  for (let r = 1500; r <= 100000; r += 500) {
+    const isSpecial = r % 5000 === 0;
+    gloryMilestones.push({
+      req: r,
+      reward: isSpecial ? '👑 Элитный рубеж +1 500 🪙' : '🪙 +' + (300 + Math.floor(r / 100)) + ' монет',
+      coins: isSpecial ? 1500 : 300 + Math.floor(r / 100)
+    });
+  }
+
+  let mqttClient = null;
+  const onlinePeers = new Map();
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('hype_arena_registered')) {
+      const auth = document.getElementById('auth-screen');
+      if (auth) auth.style.display = 'none';
+      bootApp();
+    }
+  });
+
+  function registerPlayer() {
+    const inp = document.getElementById('auth-nick-input');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return alert('Введи свой никнейм!');
+    state.nick = val;
+    if (!localStorage.getItem('hype_arena_registered')) {
+      state.id = '0000001';
+      localStorage.setItem('hype_arena_registered', '1');
+    }
+    saveState();
+    const auth = document.getElementById('auth-screen');
+    if (auth) {
+      auth.classList.remove('open');
+      auth.style.display = 'none';
+    }
+    bootApp();
+  }
+
+  function bootApp() {
+    renderGloryRoad();
+    renderStudioShop();
+    renderShop();
+    updateUI();
+    runUniqueLoader('portal', 'ХАЙП АРЕНА', 'Подключаем реальных игроков по MQTT...', () => connectMQTT());
+  }
+
+  function connectMQTT() {
+    if (typeof mqtt === 'undefined') {
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com';
+      s.onload = () => connectMQTT();
+      document.head.appendChild(s);
+      return;
+    }
+    const clientId = 'hype_' + state.id + '_' + Math.floor(Math.random() * 10000);
+    try {
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId,
+        will: {
+          topic: 'hypearena/presence/' + state.id,
+          payload: JSON.stringify({ id: state.id, online: false }),
+          qos: 0,
+          retain: false
+        }
+      });
+      mqttClient.on('connect', () => {
+        document.getElementById('mqtt-status-text').textContent = 'MQTT: в сети';
+        mqttClient.subscribe('hypearena/presence/+');
+        mqttClient.subscribe('hypearena/chat');
+        mqttClient.subscribe('hypearena/admin');
+        broadcastPresence();
+        setInterval(broadcastPresence, 5000);
+      });
+      mqttClient.on('message', (topic, message) => {
+        const data = JSON.parse(message.toString());
+        if (topic.startsWith('hypearena/presence/')) {
+          if (data.online) onlinePeers.set(data.id, { nick: data.nick, lastSeen: Date.now() });
+          else onlinePeers.delete(data.id);
+          refreshOnlineUI();
+        } else if (topic === 'hypearena/chat') {
+          appendChatMessage(data.nick, data.id, data.text, data.isAdmin);
+        } else if (topic === 'hypearena/admin') {
+          handleAdminCommand(data);
+        }
+      });
+    } catch (e) {
+      document.getElementById('mqtt-status-text').textContent = 'MQTT: локально';
+    }
+  }
+
+  function broadcastPresence() {
+    if (!mqttClient || !mqttClient.connected || state.bannedIds.includes(state.id)) return;
+    mqttClient.publish('hypearena/presence/' + state.id, JSON.stringify({ id: state.id, nick: state.nick, online: true }));
+  }
+
+  function refreshOnlineUI() {
+    const now = Date.now();
+    for (const [id, info] of onlinePeers.entries()) {
+      if (now - info.lastSeen > 15000) onlinePeers.delete(id);
+    }
+    document.getElementById('ui-real-online').textContent = Math.max(1, onlinePeers.size);
+  }
+
+  function promptAdminLogin() {
+    if (state.isAdmin) return openModal('modal-admin');
+    const pass = prompt('Введи пароль администратора:');
+    if (pass === 'Yar01') {
+      state.isAdmin = true;
+      saveState();
+      updateUI();
+      showToast('🛡️ Доступ разрешён! Возле ника появилась кнопка ADMIN');
+      openModal('modal-admin');
+    } else if (pass !== null) {
+      showToast('❌ Неверный пароль!');
+    }
+  }
+
+  function adminBanPlayer(isBan) {
+    const targetId = document.getElementById('adm-ban-id').value.trim();
+    if (!targetId) return showToast('Введи ID игрока (например: 0000002)');
+    if (isBan) {
+      if (!state.bannedIds.includes(targetId)) state.bannedIds.push(targetId);
+    } else {
+      state.bannedIds = state.bannedIds.filter(id => id !== targetId);
+    }
+    saveState();
+    document.getElementById('adm-banned-list').textContent = state.bannedIds.length ? state.bannedIds.join(', ') : 'нет';
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish('hypearena/admin', JSON.stringify({ action: isBan ? 'ban' : 'unban', targetId }));
+    }
+    showToast(isBan ? '🔨 Игрок ID ' + targetId + ' забанен!' : '✅ Игрок ID ' + targetId + ' разбанен!');
+  }
+
+  function adminModifyStat(field, sign) {
+    const targetId = document.getElementById('adm-target-id').value.trim() || state.id;
+    const inputId = field === 'coins' ? 'adm-coins-val' : (field === 'cups' ? 'adm-cups-val' : 'adm-subs-val');
+    const amount = parseInt(document.getElementById(inputId).value, 10);
+    if (!amount || amount <= 0) return showToast('Введи корректное число!');
+    const delta = amount * sign;
+    if (targetId === state.id) {
+      state[field] = Math.max(0, state[field] + delta);
+      saveState(); updateUI(); renderGloryRoad();
+      showToast('✅ Себе (ID ' + state.id + '): ' + (sign > 0 ? '+' : '') + delta);
+    } else {
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish('hypearena/admin', JSON.stringify({ action: 'modify', targetId, field, delta }));
+      }
+      showToast('📡 Отправлено игроку ID ' + targetId + ': ' + (sign > 0 ? '+' : '') + delta);
+    }
+  }
+
+  function handleAdminCommand(cmd) {
+    if (cmd.targetId !== state.id) return;
+    if (cmd.action === 'ban') {
+      if (!state.bannedIds.includes(state.id)) state.bannedIds.push(state.id);
+      saveState();
+      alert('Ваш аккаунт (ID ' + state.id + ') заблокирован администратором!');
+    } else if (cmd.action === 'unban') {
+      state.bannedIds = state.bannedIds.filter(id => id !== state.id);
+      saveState();
+    } else if (cmd.action === 'modify') {
+      state[cmd.field] = Math.max(0, state[cmd.field] + cmd.delta);
+      saveState(); updateUI(); renderGloryRoad();
+      showToast('🛡️ Админ изменил ваши показатели: ' + (cmd.delta > 0 ? '+' : '') + cmd.delta);
+    }
+  }
+
+  function updateUI() {
+    ['ui-coins', 'shop-coins', 'me-coins', 'studio-coins', 'clan-coins', 'wheel-coins', 'tasks-coins'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = state.coins;
+    });
+    document.getElementById('ui-cups').textContent = state.cups;
+    document.getElementById('rank-cups').textContent = state.cups;
+    document.getElementById('home-subs').textContent = state.subs.toLocaleString('ru-RU');
+    document.getElementById('me-subs').textContent = state.subs.toLocaleString('ru-RU');
+    document.getElementById('studio-subs').textContent = state.subs.toLocaleString('ru-RU');
+    document.getElementById('me-likes').textContent = state.likes;
+    document.getElementById('studio-likes').textContent = state.likes;
+    document.getElementById('me-nick').textContent = state.nick;
+    document.getElementById('me-id-badge').textContent = 'ID: ' + state.id;
+    document.getElementById('me-id-big').textContent = state.id;
+    document.getElementById('friends-my-id').textContent = state.id;
+    document.getElementById('admin-self-id').textContent = state.id;
+    document.getElementById('me-avatar').textContent = state.avatar;
+    const admBtn = document.getElementById('admin-nick-badge');
+    if (admBtn) admBtn.classList.toggle('hidden', !state.isAdmin);
+  }
+  function renderGloryRoad() {
+    const box = document.getElementById('glory-road-list');
+    if (!box) return;
+    box.innerHTML = gloryMilestones.map(m => {
+      const unlocked = state.cups >= m.req;
+      const claimed = state.claimedGlory.includes(m.req);
+      return '<div class="card row-between" style="' + (unlocked ? 'border-color:#27AE60;' : '') + '">' +
+        '<div><div style="font-weight:900;font-size:15px;">🏆 ' + m.req.toLocaleString('ru-RU') + ' рейтинга</div>' +
+        '<div style="font-size:13px;color:var(--muted);margin-top:2px;">' + m.reward + '</div></div>' +
+        (claimed ? '<span style="color:#27AE60;font-weight:800;font-size:12px;">✓ Забрано</span>'
+          : (unlocked ? '<button class="btn-green" onclick="claimGlory(' + m.req + ',' + m.coins + ')">Забрать</button>'
+          : '<span style="font-size:12px;color:var(--muted);font-weight:700;">🔒 Ещё ' + (m.req - state.cups) + '</span>')) +
+      '</div>';
+    }).join('');
+  }
+
+  function claimGlory(req, coins) {
+    if (state.claimedGlory.includes(req)) return;
+    state.claimedGlory.push(req);
+    state.coins += coins;
+    saveState(); updateUI(); renderGloryRoad();
+    showToast('🎉 Награда за ' + req + ' рейтинга получена! +' + coins + ' 🪙');
+  }
+
+  function runUniqueLoader(type, title, sub, callback) {
+    const loader = document.getElementById('loader-screen');
+    loader.className = 'loader-overlay loader-' + type;
+    const icons = { portal: '🔥', studio: '🎥', sea: '📡', land: '🗺️', cards: '🃏', goal: '⚽' };
+    document.getElementById('loader-icon').textContent = icons[type] || '🔥';
+    document.getElementById('loader-title').textContent = title;
+    document.getElementById('loader-sub').textContent = sub;
+    const fill = document.getElementById('loader-fill');
+    const pctEl = document.getElementById('loader-percent');
+    fill.style.width = '0%'; pctEl.textContent = '0%';
+    loader.classList.remove('hidden');
+    const duration = Math.floor(Math.random() * 4000) + 1000;
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const pct = Math.min(100, Math.floor(((Date.now() - start) / duration) * 100));
+      fill.style.width = pct + '%'; pctEl.textContent = pct + '%';
+      if (pct >= 100) { clearInterval(timer); loader.classList.add('hidden'); if (callback) callback(); }
+    }, 50);
+  }
+
+  let streamInterval = null, streamRemaining = 600, streamActive = false;
+  function openStudioWithLoader() {
+    runUniqueLoader('studio', 'МОЯ СТУДИЯ И КАНАЛ', 'Запуск камер и неона...', () => openModal('modal-studio'));
+  }
+
+  function renderStudioShop() {
+    const items = [
+      { key: 'light', name: 'Неоновые софиты', icon: '🌈', price: 80 },
+      { key: 'pc', name: 'ПК с 3 мониторами', icon: '🖥️', price: 150 },
+      { key: 'chair', name: 'Кибер-кресло', icon: '💺', price: 120 },
+      { key: 'pet', name: 'Кот-стример', icon: '🐱', price: 200 }
+    ];
+    document.getElementById('studio-shop-list').innerHTML = items.map(it =>
+      '<div class="row-between" style="background:#F4F8FD;padding:10px;border-radius:14px;">' +
+        '<span><b>' + it.icon + ' ' + it.name + '</b></span>' +
+        (state.studioItems[it.key] ? '<span style="color:#27AE60;font-weight:800;">✓ Куплено</span>'
+          : '<button class="btn-gold" style="width:auto;padding:6px 12px;" onclick="buyStudio(\'' + it.key + '\',' + it.price + ',\'' + it.icon + '\')">🪙 ' + it.price + '</button>') +
+      '</div>'
+    ).join('');
+  }
+
+  function buyStudio(key, price, icon) {
+    if (state.coins < price) return showToast('Не хватает монет!');
+    state.coins -= price; state.studioItems[key] = true;
+    document.getElementById('item-' + key).textContent = icon;
+    saveState(); updateUI(); renderStudioShop();
+    showToast('Комната украшена! Монеты здесь не фармятся 🔥');
+  }
+
+  function likeOwnStudio() { state.likes++; saveState(); updateUI(); showToast('❤️ Лайк добавлен!'); }
+
+  function startStream10Min() {
+    if (streamActive) return;
+    streamActive = true; streamRemaining = 600;
+    document.getElementById('stream-idle').classList.add('hidden');
+    document.getElementById('stream-active').classList.remove('hidden');
+    streamInterval = setInterval(() => {
+      streamRemaining--; updateStreamUI();
+      if (Math.random() < 0.35) spawnBoostBtn();
+      if (streamRemaining <= 0) {
+        clearInterval(streamInterval); streamActive = false;
+        document.getElementById('stream-idle').classList.remove('hidden');
+        document.getElementById('stream-active').classList.add('hidden');
+        state.subs += 350; saveState(); updateUI();
+        showToast('🎉 Стрим завершён! +350 подписчиков!');
+      }
+    }, 1000);
+  }
+
+  function spawnBoostBtn() {
+    const layer = document.getElementById('boost-layer');
+    if (!layer || layer.children.length > 1) return;
+    const isX5 = Math.random() < 0.25;
+    const btn = document.createElement('button');
+    btn.className = 'boost-btn ' + (isX5 ? 'boost-x5' : 'boost-x2');
+    btn.textContent = isX5 ? 'x5' : 'x2';
+    btn.style.top = (Math.floor(Math.random() * 80) + 55) + 'px';
+    btn.style.left = (Math.floor(Math.random() * 230) + 20) + 'px';
+    btn.onclick = () => {
+      streamRemaining = Math.max(0, streamRemaining - (isX5 ? 90 : 30));
+      document.getElementById('stream-speed-badge').textContent = isX5 ? 'x5 🔥' : 'x2 ⚡';
+      showToast(isX5 ? '🔥 Ускорение x5 (-1:30)!' : '⚡ Ускорение x2 (-30 сек)!');
+      btn.remove(); updateStreamUI();
+    };
+    layer.appendChild(btn);
+    setTimeout(() => btn.remove(), isX5 ? 2500 : 4000);
+  }
+
+  function updateStreamUI() {
+    const m = Math.floor(streamRemaining / 60), s = streamRemaining % 60;
+    document.getElementById('stream-timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    document.getElementById('stream-progress').style.width = (((600 - streamRemaining) / 600) * 100) + '%';
+  }
+
+  function createClan() {
+    const name = document.getElementById('new-clan-name').value.trim();
+    const tag = document.getElementById('new-clan-tag').value.trim().toUpperCase();
+    if (!name || !tag) return showToast('Введи название и тег!');
+    if (state.coins < 100) return showToast('Нужно 100 монет!');
+    state.coins -= 100; state.clan = { name, tag }; saveState(); updateUI();
+    document.getElementById('clan-create-view').classList.add('hidden');
+    document.getElementById('clan-dashboard-view').classList.remove('hidden');
+    document.getElementById('my-clan-title').textContent = name + ' [' + tag + ']';
+    document.getElementById('home-clan-title').textContent = name + ' [' + tag + ']';
+    showToast('Клан создан за 100 монет!');
+  }
+
+  function renderShop() {
+    document.getElementById('shop-emotions').innerHTML =
+      '<div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Эмоция «67» 🔥</b><br><button class="btn-gold" style="margin-top:6px;padding:6px;" onclick="buySimple(67)">🪙 67</button></div>' +
+      '<div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Хакер 🥷</b><br><button class="btn-primary" style="margin-top:6px;padding:6px;" onclick="buyAvatar(120,\'🥷\')">🪙 120</button></div>';
+  }
+
+  function buySimple(p) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; saveState(); updateUI(); showToast('Куплено!'); }
+  function buyAvatar(p, ic) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; state.avatar = ic; saveState(); updateUI(); showToast('Образ надет!'); }
+  function spinWheel() {
+    if (!state.wheelFree && state.coins < 50) return showToast('Не хватает монет!');
+    if (!state.wheelFree) state.coins -= 50;
+    state.wheelFree = false; state.coins += 100; saveState(); updateUI();
+    document.getElementById('spin-btn').textContent = 'Крутить за 🪙 50';
+    showToast('🎡 Выпало +100 монет!');
+  }
+  function claimTask(btn, c) { state.coins += c; btn.disabled = true; btn.textContent = '✓'; saveState(); updateUI(); showToast('+' + c + ' монет!'); }
+
+  function sendChatMsg() {
+    if (state.bannedIds.includes(state.id)) return showToast('🚫 Вы забанены в чате!');
+    const inp = document.getElementById('chat-input');
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = '';
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish('hypearena/chat', JSON.stringify({ nick: state.nick, id: state.id, text, isAdmin: state.isAdmin }));
+    } else appendChatMessage(state.nick, state.id, text, state.isAdmin);
+  }
+
+  function appendChatMessage(nick, id, text, isAdmin) {
+    const box = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.style.cssText = 'background:#F1F6FC;padding:8px 10px;border-radius:12px;';
+    const badge = isAdmin ? '<span class="admin-pill-btn" style="font-size:9px;padding:1px 5px;">ADMIN</span> ' : '';
+    div.innerHTML = badge + '<b>' + nick + '</b> <span style="color:#6C7F99;font-size:11px;">(' + id + ')</span>: ' + text;
+    box.appendChild(div); box.scrollTop = box.scrollHeight;
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('global-status').style.display = (tab === 'games') ? 'block' : 'none';
+  }
+
+  function switchTournSeg(m) {
+    document.getElementById('seg-tourn').classList.toggle('active', m === 'tourn');
+    document.getElementById('seg-top').classList.toggle('active', m === 'top');
+    document.getElementById('view-tourn').classList.toggle('hidden', m !== 'tourn');
+    document.getElementById('view-top').classList.toggle('hidden', m !== 'top');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    Object.assign(t.style, {
+      position: 'fixed',
+      bottom: '90px',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      background: '#1E1D2B',
+      color: '#fff',
+      padding: '10px 16px',
+      borderRadius: '14px',
+      fontSize: '13px',
+      fontWeight: '700',
+      zIndex: 350
+    });
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+
+  let currentGame = '', lobbyTimer = null;
+
+  function launchGame(game) {
+    currentGame = game;
+    if (game === 'goalrush') {
+      runUniqueLoader('goal', 'GOALRUSH ARENA', 'Загрузка стадиона...', () => {
+        state.cups += 5;
+        state.coins += 30;
+        saveState();
+        updateUI();
+        renderGloryRoad();
+        window.open('https://github.io', '_blank');
+      });
+      return;
+    }
+    const map = {
+      seabattle: ['sea', 'МОРСКОЙ БОЙ', 'Запуск радара флота...'],
+      territory: ['land', 'ЗАХВАТ ТЕРРИТОРИИ', 'Сканирование карты кланов...'],
+      cards: ['cards', 'КАРТЫ 4×', 'Тасовка колоды...']
+    };
+    const cfg = map[game];
+    runUniqueLoader(cfg[0], cfg[1], cfg[2], () => {
+      document.getElementById('gp-title').textContent = cfg[1];
+      document.getElementById('gp-lobby').classList.remove('hidden');
+      document.getElementById('gp-arena').classList.add('hidden');
+      openModal('modal-gameplay');
+      let sec = 5;
+      clearInterval(lobbyTimer);
+      lobbyTimer = setInterval(() => {
+        sec--;
+        document.getElementById('gp-lobby-timer').textContent = 'Старт через ' + sec + ' с • кого не найдём — сыграют боты';
+        if (sec <= 0) forceStartMatch();
+      }, 1000);
+    });
+  }
+
+  function forceStartMatch() {
+    clearInterval(lobbyTimer);
+    document.getElementById('gp-lobby').classList.add('hidden');
+    document.getElementById('gp-arena').classList.remove('hidden');
+    const box = document.getElementById('gp-board-container');
+    let score = 0;
+    document.getElementById('gp-score').textContent = '0 / 3';
+    box.innerHTML = '<div class="board-grid" id="mini-grid"></div>';
+    const grid = document.getElementById('mini-grid');
+    for (let i = 0; i < 18; i++) {
+      const c = document.createElement('div');
+      c.className = 'board-cell';
+      c.textContent = currentGame === 'seabattle' ? '🌊' : (currentGame === 'cards' ? '🂠' : '⬜');
+      c.onclick = () => {
+        if (c.dataset.ok) return;
+        c.dataset.ok = '1';
+        c.textContent = '⭐';
+        score++;
+        document.getElementById('gp-score').textContent = score + ' / 3';
+        if (score >= 3) {
+          state.cups += 5;
+          state.coins += 40;
+          saveState();
+          updateUI();
+          renderGloryRoad();
+          closeModal('modal-gameplay');
+          showToast('🏆 Победа! +5 к рейтингу и +40 🪙!');
+        }
+      };
+      grid.appendChild(c);
+    }
+  }
+
+  function exitGame() {
+    clearInterval(lobbyTimer);
+    closeModal('modal-gameplay');
+  }
 </script>
 </body>
 </html>
