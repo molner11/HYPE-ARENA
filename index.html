@@ -1,1895 +1,1544 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ХАЙП АРЕНА — Игровой портал</title>
-  <script src="https://unpkg.com"></script>
-  <style>
-    :root {
-      --bg: #E6F0FA;
-      --card: #FFFFFF;
-      --border: #D0E2F5;
-      --text: #182230;
-      --muted: #6C7F99;
-      --blue: #2B87F3;
-      --blue-dark: #1A6CD1;
-      --gold: #F5B82E;
-      --green: #27AE60;
-      --red: #EB5757;
-      --header-bg: #1E1D2B;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    body {
-      background: #12151C;
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-    .app-shell {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg);
-      min-height: 100vh;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      padding-bottom: 84px;
-    }
-    .top-bar {
-      background: var(--header-bg);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .top-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      border: none;
-      color: #fff;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .top-title { font-weight: 900; font-size: 16px; letter-spacing: 0.8px; text-transform: uppercase; }
-    .status-strip { padding: 10px 14px 4px; display: flex; align-items: center; gap: 8px; }
-    .league-pill {
-      flex: 1;
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 5px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .shield-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #27AE60;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-    }
-    .cups-info { flex: 1; }
-    .cups-row { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px; }
-    .mini-bar { height: 5px; background: #DCE8F5; border-radius: 4px; margin-top: 3px; overflow: hidden; }
-    .mini-bar-fill { height: 100%; background: #27AE60; border-radius: 4px; transition: width 0.3s; }
-    .coin-badge {
-      background: #FFF6DC;
-      border: 1.5px solid #F3D17A;
-      border-radius: 16px;
-      padding: 4px 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-weight: 800;
-      font-size: 13px;
-      color: #8C5E00;
-    }
-    .wheel-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: conic-gradient(#FF5E5E, #FFBD39, #27AE60, #2B87F3, #9B51E0, #FF5E5E);
-      border: 2.5px solid #fff;
-      position: relative;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .wheel-btn::after {
-      content: "★";
-      background: #fff;
-      color: #F5B82E;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      font-size: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .tasks-btn {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--text);
-      position: relative;
-      cursor: pointer;
-    }
-    .red-dot {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      width: 11px;
-      height: 11px;
-      background: var(--red);
-      border: 2px solid #fff;
-      border-radius: 50%;
-    }
-    .online-row { padding: 4px 16px 8px; font-size: 12px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-    .green-dot { width: 8px; height: 8px; background: #27AE60; border-radius: 50%; display: inline-block; }
-    .admin-pill-btn {
-      background: linear-gradient(180deg, #FFFFFF 0%, #E3F0FF 100%);
-      color: #1565C0;
-      border: 2px solid #2B87F3;
-      border-radius: 10px;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
-      text-shadow: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .section { padding: 6px 14px; }
-    .card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
-      box-shadow: 0 4px 12px rgba(24, 34, 48, 0.04);
-      margin-bottom: 12px;
-    }
-    .btn-primary {
-      background: linear-gradient(180deg, #3B96FF 0%, #1F78E5 100%);
-      color: #fff;
-      border: none;
-      border-bottom: 3px solid #155BB5;
-      border-radius: 14px;
-      padding: 11px 16px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-    }
-    .btn-gold {
-      background: linear-gradient(180deg, #FFD24C 0%, #F5B014 100%);
-      color: #3D2800;
-      border: none;
-      border-bottom: 3px solid #C98A00;
-      border-radius: 14px;
-      padding: 11px 16px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-    }
-    .btn-green {
-      background: linear-gradient(180deg, #34C759 0%, #249E42 100%);
-      color: #fff;
-      border: none;
-      border-bottom: 3px solid #197530;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-soft {
-      background: #EBF3FC;
-      color: var(--blue-dark);
-      border: 1.5px solid #CBE0F7;
-      border-radius: 14px;
-      padding: 9px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .recent-row { display: flex; align-items: center; gap: 10px; overflow-x: auto; padding: 4px 14px 10px; }
-    .recent-label { font-size: 11px; font-weight: 700; color: var(--muted); min-width: 52px; line-height: 1.2; }
-    .avatar-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px; cursor: pointer; }
-    .avatar-circle {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #D6E4F2;
-      border: 2px solid #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-    .avatar-name { font-size: 11px; font-weight: 700; color: var(--muted); }
-    .clan-banner {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 16px;
-      margin: 0 14px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 14px; }
-    .game-tile {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-    }
-    .game-icon-box {
-      width: 100%;
-      height: 92px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 44px;
-      margin-bottom: 8px;
-      position: relative;
-    }
-    .pin-badge {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      background: #2B87F3;
-      color: #fff;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #fff;
-    }
-    .game-title { font-weight: 800; font-size: 15px; }
-    .game-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
-    .hero-stage {
-      background: radial-gradient(circle at 50% 35%, #2ECC71 0%, #145A32 100%);
-      padding: 16px;
-      text-align: center;
-      color: #fff;
-      position: relative;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
-    }
-    .hero-top-row { display: flex; justify-content: space-between; align-items: center; }
-    .character-box {
-      margin: 10px auto 6px;
-      width: 120px;
-      height: 126px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-    }
-    .char-body { font-size: 66px; line-height: 1; z-index: 2; }
-    .podium {
-      width: 96px;
-      height: 22px;
-      background: linear-gradient(180deg, #FFFFFF 0%, #B8D4F2 100%);
-      border-radius: 50%;
-      border-bottom: 4px solid #6BA2E0;
-      margin-top: -8px;
-    }
-    .nick-banner {
-      margin: 10px 14px;
-      background: repeating-linear-gradient(45deg, #B71C1C, #B71C1C 10px, #D32F2F 10px, #D32F2F 20px);
-      border: 2px solid #FFCDD2;
-      border-radius: 16px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: #FFD54F;
-      font-weight: 900;
-      font-size: 16px;
-      text-shadow: 0 2px 0 #4A0000;
-      gap: 6px;
-    }
-    .like-pill {
-      background: #fff;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 4px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      text-shadow: none;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .studio-room {
-      background: linear-gradient(180deg, #1A1635 0%, #2D235C 65%, #3D2E7C 100%);
-      border-radius: 20px;
-      padding: 16px;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-      min-height: 220px;
-      border: 2px solid #5B46B5;
-      margin-bottom: 12px;
-    }
-    .neon-sign {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      border: 2px solid #FF2A85;
-      color: #FF85B8;
-      padding: 3px 12px;
-      border-radius: 10px;
-      font-weight: 900;
-      font-size: 12px;
-      box-shadow: 0 0 12px #FF2A85;
-    }
-    .studio-setup {
-      margin-top: 68px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-around;
-      font-size: 40px;
-      padding-bottom: 8px;
-      border-bottom: 6px solid #4A3994;
-    }
-    .boost-btn {
-      position: absolute;
-      border: 3px solid #fff;
-      border-radius: 50%;
-      width: 54px;
-      height: 54px;
-      font-weight: 900;
-      font-size: 16px;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-      animation: popFloat 0.8s infinite alternate;
-      z-index: 20;
-    }
-    .boost-x2 { background: radial-gradient(circle, #38B6FF, #0066CC); }
-    .boost-x5 { background: radial-gradient(circle, #FFD700, #FF5500); width: 62px; height: 62px; font-size: 19px; }
-    @keyframes popFloat {
-      from { transform: scale(0.95) translateY(0); }
-      to { transform: scale(1.08) translateY(-6px); }
-    }
-    .segment-tabs {
-      display: flex;
-      background: #DCE8F5;
-      border-radius: 16px;
-      padding: 4px;
-      margin: 10px 14px;
-    }
-    .seg-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 8px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .seg-btn.active { background: #fff; color: var(--text); }
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 440px;
-      background: #fff;
-      border-top: 1.5px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 6px 4px 10px;
-      z-index: 60;
-    }
-    .nav-item {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nav-item.active { color: var(--blue); }
-    .nav-icon { font-size: 20px; }
-    .nav-center-circle {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: var(--blue);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      margin-top: -18px;
-      border: 4px solid #fff;
-    }
-    .loader-overlay {
-      position: fixed;
-      inset: 0;
-      max-width: 440px;
-      margin: 0 auto;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      color: #fff;
-    }
-    .loader-portal { background: linear-gradient(180deg, #1E1D2B 0%, #122640 100%); }
-    .loader-studio { background: radial-gradient(circle, #3A1C71 0%, #140B29 100%); }
-    .loader-sea    { background: radial-gradient(circle, #0B3B2E 0%, #041A14 100%); }
-    .loader-land   { background: linear-gradient(135deg, #1B1440 0%, #3D1860 100%); }
-    .loader-cards  { background: radial-gradient(circle, #145A32 0%, #092B17 100%); }
-    .loader-goal   { background: radial-gradient(circle, #1E8449 0%, #0E3E22 100%); }
-    .loader-anim-box {
-      width: 105px;
-      height: 105px;
-      border-radius: 26px;
-      background: rgba(255,255,255,0.12);
-      border: 2px solid rgba(255,255,255,0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 52px;
-      margin-bottom: 16px;
-    }
-    .loader-bar-wrap {
-      width: 80%;
-      height: 10px;
-      background: rgba(255,255,255,0.18);
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 14px 0 8px;
-    }
-    .loader-bar-fill { height: 100%; width: 0%; background: #FFD24C; border-radius: 10px; }
-    .modal-screen {
-      position: fixed;
-      inset: 0;
-      max-width: 440px;
-      margin: 0 auto;
-      background: var(--bg);
-      z-index: 120;
-      overflow-y: auto;
-      padding-bottom: 30px;
-      display: none;
-    }
-    .modal-screen.open { display: block; }
-    .board-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
-      background: #CBE0F7;
-      padding: 8px;
-      border-radius: 16px;
-      margin: 10px 0;
-    }
-    .board-cell {
-      aspect-ratio: 1;
-      background: #fff;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .hidden { display: none !important; }
-    .row-between { display: flex; align-items: center; justify-content: space-between; }
-    .input-box {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      font-size: 14px;
-      font-weight: 700;
-      outline: none;
-    }
-    .admin-grid-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ХАЙП АРЕНА — Игровой портал</title>
+<script src="https://unpkg.com"></script>
+<style>
+  :root {
+    --bg-main: #E6F0FA;
+    --bg-header: #1E1E2E;
+    --card-bg: #FFFFFF;
+    --primary: #3B82F6;
+    --primary-dark: #1D4ED8;
+    --accent: #8B5CF6;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body { background: var(--bg-main); color: var(--text-main); max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; position: relative; }
+
+  #auth-screen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%); color: #fff; z-index: 900; display: flex; flex-direction: column; justify-content: center; padding: 24px; }
+  .auth-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 24px; padding: 24px; }
+  .auth-logo { text-align: center; font-size: 28px; font-weight: 900; letter-spacing: 1px; margin-bottom: 6px; background: linear-gradient(90deg, #60A5FA, #C084FC); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .auth-sub { text-align: center; font-size: 13px; color: #CBD5E1; margin-bottom: 20px; }
+  .auth-tabs { display: flex; background: rgba(0,0,0,0.3); border-radius: 14px; padding: 4px; margin-bottom: 18px; }
+  .auth-tab { flex: 1; text-align: center; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; color: #94A3B8; transition: 0.2s; }
+  .auth-tab.active { background: var(--primary); color: #fff; }
+  .field-label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin-bottom: 6px; }
+  .dark-input { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2); background: rgba(15,23,42,0.7); color: #fff; font-size: 15px; margin-bottom: 14px; outline: none; user-select: text; }
+  .dark-input:focus { border-color: #60A5FA; }
+  .btn-main { width: 100%; padding: 14px; border: none; border-radius: 16px; background: linear-gradient(90deg, #3B82F6, #8B5CF6); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(59,130,246,0.4); }
+  .btn-main:active { transform: scale(0.98); }
+  .auth-err { color: #FCA5A5; font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; font-weight: 600; }
+
+  #loader-screen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; z-index: 950; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; color: #fff; text-align: center; }
+  .loader-icon { font-size: 64px; margin-bottom: 16px; animation: pulse 1s infinite alternate; }
+  .loader-title { font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+  .loader-desc { font-size: 14px; opacity: 0.85; margin-bottom: 24px; }
+  .loader-bar-wrap { width: 100%; height: 14px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .loader-bar-fill { height: 100%; width: 0%; background: #fff; border-radius: 99px; transition: width 0.08s linear; }
+  .loader-pct { font-size: 15px; font-weight: 800; }
+  @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.08); } }
+
+  .top-header { background: var(--bg-header); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .header-title { font-weight: 900; font-size: 17px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+  .admin-pill { background: #fff; color: #1D4ED8; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px; display: none; }
+  .header-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  .status-strip { padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+  .stat-chip { background: #fff; border-radius: 99px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; box-shadow: var(--shadow); cursor: pointer; }
+  .wheel-chip { background: conic-gradient(#EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6, #EF4444); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); cursor: pointer; border: 2px solid #fff; font-size: 15px; }
+  .quest-chip { margin-left: auto; background: #fff; border-radius: 99px; padding: 7px 14px; font-weight: 800; font-size: 13px; box-shadow: var(--shadow); cursor: pointer; }
+  .main-scroll { flex: 1; padding: 0 14px 90px; overflow-y: auto; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  .online-line { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-main); margin: 4px 2px 10px; }
+  .dot-live { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .friends-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+  .friend-item { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 58px; cursor: pointer; }
+  .friend-ava { width: 52px; height: 52px; border-radius: 50%; background: #CBD5E1; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: var(--shadow); }
+  .friend-add { background: #fff; color: var(--primary); font-size: 24px; font-weight: 700; }
+  .friend-name { font-size: 11px; font-weight: 700; color: var(--text-muted); text-align: center; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .clan-banner { background: #fff; border-radius: 18px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow); margin-bottom: 16px; cursor: pointer; }
+  .clan-left { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+
+  .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  .game-card { background: #fff; border-radius: 22px; padding: 12px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s; text-align: center; }
+  .game-card:active { transform: scale(0.96); }
+  .game-thumb { height: 96px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 46px; margin-bottom: 8px; position: relative; overflow: hidden; }
+  .game-title { font-weight: 900; font-size: 15px; color: var(--text-main); }
+  .game-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+  .studio-banner { background: linear-gradient(135deg, #4F46E5, #9333EA); color: #fff; border-radius: 22px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 20px rgba(79,70,229,0.3); cursor: pointer; }
+
+  .card { background: #fff; border-radius: 20px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .card-title { font-size: 16px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .light-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+  .light-input { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #CBD5E1; background: #F8FAFC; color: var(--text-main); font-size: 14px; margin-bottom: 10px; outline: none; user-select: text; }
+  .light-input:focus { border-color: var(--primary); background: #fff; }
+  .btn-sm { padding: 10px 14px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-green { background: var(--green); }
+  .btn-red { background: var(--red); }
+  .btn-purple { background: var(--accent); }
+  .btn-gold { background: var(--gold); color: #fff; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: #fff; border-top: 1px solid #E2E8F0; display: flex; padding: 8px 4px 12px; z-index: 100; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+  .nav-item.active { color: var(--primary); }
+  .nav-icon { font-size: 20px; }
+
+  .modal-overlay { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: rgba(15,23,42,0.65); z-index: 400; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-box { background: #fff; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 24px; padding: 18px; position: relative; }
+  .full-screen-view { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: var(--bg-main); z-index: 300; display: none; flex-direction: column; overflow-y: auto; }
+
+  #studio-view { background: #131126; color: #fff; }
+  .studio-room { position: relative; height: 240px; margin: 12px 16px; border-radius: 22px; background: radial-gradient(circle at 50% 30%, #312E81, #0F172A); border: 2px solid #4F46E5; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 18px; }
+  .studio-items-stage { display: flex; gap: 14px; font-size: 38px; z-index: 2; }
+  .boost-btn { position: absolute; z-index: 20; border: 2px solid #fff; border-radius: 50%; font-weight: 900; color: #fff; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); animation: floatBoost 2.5s ease-in-out infinite; display: flex; align-items: center; justify-content: center; }
+  .boost-x2 { width: 52px; height: 52px; background: linear-gradient(135deg, #3B82F6, #8B5CF6); font-size: 16px; }
+  .boost-x5 { width: 60px; height: 60px; background: linear-gradient(135deg, #F59E0B, #EF4444); font-size: 18px; box-shadow: 0 0 20px #F59E0B; }
+  @keyframes floatBoost { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.08); } }
+
+  #global-admin-alert { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 452px; background: linear-gradient(135deg, #1E3A8A, #2563EB); border: 2px solid #93C5FD; color: #fff; border-radius: 20px; padding: 16px; z-index: 9999; box-shadow: 0 14px 35px rgba(0,0,0,0.45); display: none; animation: slideDown 0.3s ease; }
+  @keyframes slideDown { from { transform: translate(-50%, -30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+  .chat-box { height: 56vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
+  .chat-msg { background: #F1F5F9; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.35; word-break: break-word; }
+  .chat-badge-admin { background: #1D4ED8; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 5px; margin-right: 4px; }
+
+  #goalrush-arena { position: relative; flex: 1; background: #16A34A; display: flex; flex-direction: column; overflow: hidden; }
+  #gr-canvas { width: 100%; height: 100%; display: block; }
+  .gr-hud { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 10; pointer-events: none; }
+  .gr-hud > * { pointer-events: auto; }
+  .gr-score-pill { background: rgba(15,23,42,0.85); color: #fff; padding: 6px 14px; border-radius: 99px; font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+  .gr-controls { position: absolute; bottom: 20px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 10; pointer-events: none; }
+  .gr-stick-zone { width: 110px; height: 110px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.12); position: relative; pointer-events: auto; touch-action: none; }
+  .gr-stick-knob { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.85); position: absolute; top: 31px; left: 31px; pointer-events: none; }
+  .gr-action-btns { display: flex; align-items: flex-end; gap: 12px; pointer-events: auto; }
+  .gr-btn-dash { width: 64px; height: 64px; border-radius: 50%; background: rgba(15,23,42,0.75); border: 2px solid #fff; color: #fff; font-weight: 900; font-size: 11px; cursor: pointer; }
+  .gr-btn-kick { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #FDE047, #F59E0B); border: 3px solid #1E293B; color: #1E293B; font-weight: 900; font-size: 15px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+  #gr-replay-banner { position: absolute; top: 58px; left: 14px; background: rgba(15,23,42,0.88); color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 13px; display: none; z-index: 15; cursor: pointer; }
+
+  .board-grid { display: grid; gap: 4px; margin: 10px auto; max-width: 320px; }
+  .cell-btn { aspect-ratio: 1; border-radius: 8px; border: 1px solid #CBD5E1; background: #E2E8F0; font-weight: 900; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+</style>
 </head>
 <body>
-  <div id="auth-screen" class="modal-screen open" style="z-index:250; display:flex; align-items:center; justify-content:center; padding:20px;">
-    <div class="card" style="width:100%; text-align:center; padding:24px;">
-      <div style="font-size:52px; margin-bottom:8px;">🔥</div>
-      <h2 style="font-size:24px; font-weight:900;">ХАЙП АРЕНА</h2>
-      <p style="font-size:13px; color:var(--muted); margin:6px 0 16px;">Введи свой ник, чтобы получить ID и подключиться к реальным игрокам онлайн</p>
-      <input type="text" id="auth-nick-input" class="input-box" placeholder="Твой никнейм..." maxlength="15" style="margin-bottom:12px;" />
-      <button class="btn-gold" onclick="registerPlayer()">Войти в ХАЙП АРЕНУ 🚀</button>
+
+<div id="global-admin-alert">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <span style="background:#fff; color:#1D4ED8; font-weight:900; font-size:11px; padding:2px 8px; border-radius:6px;">🛡 СООБЩЕНИЕ ОТ ADMIN</span>
+    <button onclick="document.getElementById('global-admin-alert').style.display='none'" style="background:none; border:none; color:#fff; font-size:18px; font-weight:900; cursor:pointer;">✕</button>
+  </div>
+  <div id="global-admin-text" style="font-size:15px; font-weight:700; line-height:1.4;"></div>
+</div>
+
+<div id="loader-screen">
+  <div class="loader-icon" id="loader-icon">🔥</div>
+  <div class="loader-title" id="loader-title">ХАЙП АРЕНА</div>
+  <div class="loader-desc" id="loader-desc">Подключение к серверам...</div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar-fill" id="loader-bar-fill"></div>
+  </div>
+  <div class="loader-pct" id="loader-pct">0%</div>
+</div>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">🔥 ХАЙП АРЕНА</div>
+    <div class="auth-sub">Игровой онлайн-портал и студия стримера</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-btn-reg" onclick="switchAuthMode('reg')">Регистрация</div>
+      <div class="auth-tab" id="tab-btn-login" onclick="switchAuthMode('login')">Вход</div>
+    </div>
+    <label class="field-label">Никнейм</label>
+    <input type="text" id="auth-nick" class="dark-input" maxlength="16" autocomplete="off">
+    <label class="field-label">Пароль</label>
+    <input type="password" id="auth-pass" class="dark-input" maxlength="24" autocomplete="off">
+    <button class="btn-main" id="auth-submit-btn" onclick="submitAuth()">Создать аккаунт 🚀</button>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<div class="top-header">
+  <button class="header-btn" onclick="openModal('modal-info')">🛡</button>
+  <div class="header-title">
+    <span>ХАЙП АРЕНА</span>
+    <span class="admin-pill" id="header-admin-badge">ADMIN</span>
+  </div>
+  <button class="header-btn" onclick="switchTab('profile')">👤</button>
+</div>
+
+<div class="status-strip">
+  <div class="stat-chip" onclick="openSubScreen('glory-view')">
+    <span>🏆</span><span id="ui-cups">0</span><span style="color:var(--primary); font-size:11px;">Путь</span>
+  </div>
+  <div class="stat-chip">
+    <span>🪙</span><span id="ui-coins">0</span>
+  </div>
+  <div class="wheel-chip" onclick="openModal('modal-wheel')">🎡</div>
+  <div class="quest-chip" onclick="openModal('modal-quests')">Задания</div>
+</div>
+
+<div class="main-scroll">
+  <!-- ВКЛАДКА: ИГРЫ -->
+  <div class="tab-view active" id="tab-games">
+    <div class="online-line">
+      <span class="dot-live"></span>
+      <span><strong id="ui-online-count">1</strong> реальных игроков онлайн</span>
+    </div>
+
+    <div class="friends-row" id="ui-friends-row">
+      <div class="friend-item" onclick="openModal('modal-friends')">
+        <div class="friend-ava friend-add">+</div>
+        <div class="friend-name">Позвать</div>
+      </div>
+    </div>
+
+    <div class="clan-banner" onclick="openSubScreen('clan-view')">
+      <div class="clan-left">
+        <span style="font-size:22px;">🏆</span>
+        <div>
+          <div id="ui-clan-banner-title">Кланы (Сквады)</div>
+          <div id="ui-clan-banner-sub" style="font-size:12px; color:var(--text-muted); font-weight:600;">Создай свой клан за 100 монет</div>
+        </div>
+      </div>
+      <div style="font-size:18px;">🛡⚡🔥 ›</div>
+    </div>
+
+    <div class="games-grid">
+      <div class="game-card" onclick="prepareGame('goalrush')">
+        <div class="game-thumb" style="background:linear-gradient(135deg,#22C55E,#15803D);">⚽</div>
+        <div class="game-title">GoalRush</div>
+        <div class="game-sub">Футбол онлайн</div>
+      </div>
+      <div class="game-card" onclick="prepareGame('territory')">
+        <div class="game-thumb" style="background:linear-gradient(135deg,#A855F7,#6D28D9);">🗺️</div>
+        <div class="game-title">Захват земли</div>
+        <div class="game-sub">Карта кланов</div>
+      </div>
+      <div class="game-card" onclick="prepareGame('cards')">
+        <div class="game-thumb" style="background:linear-gradient(135deg,#10B981,#047857);">🃏</div>
+        <div class="game-title">Карты 4×</div>
+        <div class="game-sub">Стол на 4</div>
+      </div>
+      <div class="game-card" onclick="prepareGame('battleship')">
+        <div class="game-thumb" style="background:linear-gradient(135deg,#06B6D4,#0369A1);">🚢</div>
+        <div class="game-title">Морской бой</div>
+        <div class="game-sub">Дуэль 1×1</div>
+      </div>
+    </div>
+
+    <div class="studio-banner" onclick="openStudioWithLoader()">
+      <div>
+        <div style="font-weight:900; font-size:16px; margin-bottom:4px;">🎥 Моя Студия и Канал</div>
+        <div style="font-size:12px; opacity:0.9;">Подписчики: <strong id="ui-banner-subs">0</strong> • Укрась комнату!</div>
+      </div>
+      <button class="btn-sm" style="background:#fff; color:#4F46E5;">Войти</button>
     </div>
   </div>
-  <div id="loader-screen" class="loader-overlay loader-portal hidden">
-    <div class="loader-anim-box" id="loader-icon">🎮</div>
-    <h2 id="loader-title" style="font-size:22px; font-weight:900;">ХАЙП АРЕНА</h2>
-    <p id="loader-sub" style="font-size:13px; opacity:0.85; margin-top:4px;">Подключение к MQTT...</p>
-    <div class="loader-bar-wrap"><div class="loader-bar-fill" id="loader-fill"></div></div>
-    <div style="font-size:12px; opacity:0.75;" id="loader-percent">0%</div>
-  </div>
-  <div class="app-shell">
-    <div class="top-bar">
-      <button class="top-btn" onclick="openModal('modal-rank')" title="Путь к славе">🛡️</button>
-      <div class="top-title">ХАЙП АРЕНА</div>
-      <button class="top-btn" onclick="openModal('modal-friends')" title="Друзья и ID">👥</button>
+  <!-- ВКЛАДКА: ТУРНИРЫ -->
+  <div class="tab-view" id="tab-tournaments">
+    <div class="card" style="background:linear-gradient(135deg,#1E293B,#334155); color:#fff;">
+      <div style="font-size:12px; color:#93C5FD; font-weight:800; margin-bottom:4px;">СКОРО • 19:00</div>
+      <div style="font-size:20px; font-weight:900; margin-bottom:8px;">⚽ Кубок ХАЙП АРЕНЫ</div>
+      <div style="font-size:13px; margin-bottom:12px;">🥇 Золотой пояс + 200 монет • 🥈 150 • 🥉 100</div>
+      <button class="btn-sm btn-gold" id="btn-remind-tour" onclick="remindTournament()">🔔 Напомнить о старте</button>
     </div>
-    <div id="global-status">
-      <div class="status-strip">
-        <div class="league-pill" onclick="openModal('modal-rank')">
-          <div class="shield-icon">🛡</div>
-          <div class="cups-info">
-            <div class="cups-row">
-              <span>🏆 <span id="ui-cups">0</span></span>
-              <span style="font-size:11px; color:#27AE60;">Путь</span>
-            </div>
-            <div class="mini-bar"><div class="mini-bar-fill" id="ui-cups-bar" style="width: 15%"></div></div>
-          </div>
-          <div class="coin-badge">🪙 <span id="ui-coins">250</span></div>
+
+    <div class="card">
+      <div class="card-title">🏆 Топ игроков</div>
+      <div id="ui-leaderboard">
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #F1F5F9; font-weight:800; font-size:14px;">
+          <span>#1 • Ваня Б. 👑</span><span>48 624 🏆</span>
         </div>
-        <button class="wheel-btn" onclick="openModal('modal-wheel')"><span class="red-dot" id="wheel-dot"></span></button>
-        <button class="tasks-btn" onclick="openModal('modal-tasks')">Задания<span class="red-dot"></span></button>
-      </div>
-      <div class="online-row">
-        <span class="green-dot"></span>
-        <span><b id="ui-real-online">1</b> реальных игроков онлайн</span>
-        <span style="margin-left:auto; font-size:11px;" id="mqtt-status-text">MQTT...</span>
-      </div>
-    </div>
-    <div id="tab-games" class="tab-content">
-      <div class="recent-row" id="live-players-strip">
-        <div class="recent-label">Сейчас<br>в сети</div>
-        <div class="avatar-chip" onclick="openModal('modal-friends')">
-          <div class="avatar-circle" style="background:#fff; color:#2B87F3;">+</div>
-          <div class="avatar-name">Позвать</div>
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #F1F5F9; font-weight:800; font-size:14px;">
+          <span>#2 • SR [TIGR]</span><span>40 824 🏆</span>
         </div>
-      </div>
-      <div class="clan-banner" onclick="openModal('modal-clan')">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span style="font-size:22px;">🏆</span>
-          <div>
-            <div style="font-weight:800; font-size:16px;" id="home-clan-title">Кланы (Сквады)</div>
-            <div style="font-size:12px; color:var(--muted);" id="home-clan-sub">Создай свой клан за 100 монет</div>
-          </div>
-        </div>
-        <div style="font-size:18px;">🛡️⚡🔥 ›</div>
-      </div>
-      <div class="games-grid">
-        <div class="game-tile" onclick="launchGame('goalrush')">
-          <div class="game-icon-box" style="background:linear-gradient(135deg,#2ECC71,#1E8449);">⚽<span class="pin-badge">📌</span></div>
-          <div class="game-title">GoalRush</div>
-          <div class="game-sub">Футбол (+5 🏆)</div>
-        </div>
-        <div class="game-tile" onclick="launchGame('territory')">
-          <div class="game-icon-box" style="background:linear-gradient(135deg,#8E44AD,#4A235A);">🗺️<span class="pin-badge">📌</span></div>
-          <div class="game-title">Захват земли</div>
-          <div class="game-sub">Карта кланов (+5 🏆)</div>
-        </div>
-        <div class="game-tile" onclick="launchGame('cards')">
-          <div class="game-icon-box" style="background:linear-gradient(135deg,#E74C3C,#922B21);">🃏<span class="pin-badge">📌</span></div>
-          <div class="game-title">Карты 4×</div>
-          <div class="game-sub">Стол на 4 (+5 🏆)</div>
-        </div>
-        <div class="game-tile" onclick="launchGame('seabattle')">
-          <div class="game-icon-box" style="background:linear-gradient(135deg,#2B87F3,#154360);">🚢<span class="pin-badge">📌</span></div>
-          <div class="game-title">Морской бой</div>
-          <div class="game-sub">Дуэль 1×1 (+5 🏆)</div>
-        </div>
-      </div>
-      <div class="section" style="margin-top:12px;">
-        <div class="card row-between" style="background:linear-gradient(90deg,#231942 0%,#3F2B96 100%); color:#fff; border:none;">
-          <div>
-            <div style="font-weight:800; font-size:15px;">🎥 Моя Студия и Канал</div>
-            <div style="font-size:12px; opacity:0.85;">Подписчики: <b id="home-subs">0</b> • Укрась комнату!</div>
-          </div>
-          <button class="btn-gold" style="width:auto; padding:8px 14px;" onclick="openStudioWithLoader()">Войти</button>
-        </div>
-      </div>
-    </div>
-    <div id="tab-tournaments" class="tab-content hidden">
-      <div class="segment-tabs">
-        <button class="seg-btn active" id="seg-tourn" onclick="switchTournSeg('tourn')">Турниры</button>
-        <button class="seg-btn" id="seg-top" onclick="switchTournSeg('top')">Топ игроков</button>
-      </div>
-      <div id="view-tourn" class="section">
-        <div class="card">
-          <div class="row-between" style="font-size:12px; color:var(--muted); font-weight:700;">
-            <span>Скоро • 19:00</span><span style="background:#EBF3FC; color:#2B87F3; padding:3px 8px; border-radius:10px;">через 42 мин</span>
-          </div>
-          <h3 style="font-size:18px; font-weight:900; margin:8px 0;">⚽ Кубок ХАЙП АРЕНЫ</h3>
-          <div style="background:#FFF8E1; border:1.5px solid #FFE082; border-radius:14px; padding:10px; font-size:13px; margin-bottom:10px;">
-            🥇 <b>Золотой пояс + 200 монет</b> • 🥈 150 • 🥉 100
-          </div>
-          <button class="btn-soft" style="width:100%;" onclick="this.innerText='🔔 Напоминание включено!'">🔔 Напомнить о старте</button>
-        </div>
-      </div>
-      <div id="view-top" class="section hidden">
-        <div class="card">
-          <div class="row-between" style="padding:8px 0; border-bottom:1px solid #EEF4FA; font-weight:800;"><span>#1 • Ваня Б. 👑</span><span>48 624 🏆</span></div>
-          <div class="row-between" style="padding:8px 0; border-bottom:1px solid #EEF4FA; font-weight:800;"><span>#2 • SR [TIGR]</span><span>40 824 🏆</span></div>
-          <div class="row-between" style="padding:8px 0; font-weight:800;"><span>#3 • Любовь</span><span>40 751 🏆</span></div>
-        </div>
-      </div>
-    </div>
-    <div id="tab-chats" class="tab-content hidden section">
-      <h2 style="font-size:20px; font-weight:900; margin-bottom:10px;">🌐 Общий чат (MQTT Live)</h2>
-      <div class="card">
-        <div id="chat-messages" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; font-size:13px;">
-          <div style="background:#F1F6FC; padding:8px 10px; border-radius:12px;"><b>Система:</b> Добро пожаловать в ХАЙП АРЕНУ!</div>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="chat-input" class="input-box" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
-          <button class="btn-primary" style="width:auto;" onclick="sendChatMsg()">➤</button>
-        </div>
-      </div>
-    </div>
-    <div id="tab-shop" class="tab-content hidden section">
-      <div class="row-between" style="margin-bottom:10px;">
-        <h2 style="font-size:20px; font-weight:900;">Магазин</h2>
-        <div class="coin-badge">🪙 <span id="shop-coins">250</span></div>
-      </div>
-      <div class="card">
-        <div style="font-weight:800; font-size:15px; margin-bottom:10px;">😎 Эмоции и образы</div>
-        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;" id="shop-emotions"></div>
-      </div>
-    </div>
-    <div id="tab-me" class="tab-content hidden">
-      <div class="hero-stage">
-        <div class="hero-top-row">
-          <div class="coin-badge">🪙 <span id="me-coins">250</span></div>
-          <div style="background:rgba(0,0,0,0.35); padding:4px 10px; border-radius:12px; font-size:12px; font-weight:800;" id="me-id-badge">ID: 0000001</div>
-        </div>
-        <div class="character-box">
-          <div class="char-body" id="me-avatar">🧑‍💻</div>
-          <div class="podium"></div>
-        </div>
-        <div style="font-size:12px;">Канал: <b id="me-subs">0</b> подписчиков</div>
-      </div>
-      <div class="nick-banner">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span id="me-nick">Игрок</span>
-          <button id="admin-nick-badge" class="admin-pill-btn hidden" onclick="openModal('modal-admin')">🛡️ ADMIN</button>
-        </div>
-        <div class="like-pill" onclick="likeOwnStudio()">❤️ <span id="me-likes">0</span></div>
-      </div>
-      <div class="section">
-        <div class="card row-between">
-          <div>
-            <div style="font-weight:800; font-size:14px;">🆔 Мой ID аккаунта</div>
-            <div style="font-size:12px; color:var(--muted);">Используется для друзей и админки</div>
-          </div>
-          <b style="font-size:16px; letter-spacing:1px; color:#2B87F3;" id="me-id-big">0000001</b>
-        </div>
-        <div class="card row-between">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:30px;">🎥</span>
-            <div>
-              <div style="font-weight:800; font-size:15px;">Моя Студия и Канал</div>
-              <div style="font-size:12px; color:var(--muted);">Стрим 10 мин + ускорение x2 / x5</div>
-            </div>
-          </div>
-          <button class="btn-primary" style="width:auto; padding:9px 14px;" onclick="openStudioWithLoader()">🏠 Войти</button>
-        </div>
-        <div class="card row-between">
-          <div>
-            <div style="font-weight:800; font-size:14px;">🛡️ Панель администратора</div>
-            <div style="font-size:12px; color:var(--muted);">Вход по секретному паролю</div>
-          </div>
-          <button class="btn-soft" onclick="promptAdminLogin()">Открыть</button>
-        </div>
-      </div>
-    </div>
-    <div class="bottom-nav">
-      <button class="nav-item active" onclick="switchTab('games', this)"><span class="nav-icon">🎮</span><span>Игры</span></button>
-      <button class="nav-item" onclick="switchTab('tournaments', this)"><span class="nav-icon">🏆</span><span>Турниры</span></button>
-      <button class="nav-item" onclick="switchTab('chats', this)"><div class="nav-center-circle">💬</div><span>Чаты</span></button>
-      <button class="nav-item" onclick="switchTab('shop', this)"><span class="nav-icon">🛍️</span><span>Магазин</span></button>
-      <button class="nav-item" onclick="switchTab('me', this)"><span class="nav-icon">👤</span><span>Я</span></button>
-    </div>
-  </div>
-  <div id="modal-rank" class="modal-screen">
-    <div class="top-bar">
-      <button class="top-btn" onclick="closeModal('modal-rank')">‹</button>
-      <div class="top-title">ПУТЬ К СЛАВЕ</div>
-      <div class="coin-badge">🏆 <span id="rank-cups">0</span></div>
-    </div>
-    <div class="section">
-      <div class="card" style="background:#EEF6FF; text-align:center;">
-        <div style="font-size:13px; color:var(--muted); font-weight:700;">Победа в любой игре даёт <b>+5 🏆</b> к рейтингу</div>
-      </div>
-      <div id="glory-road-list"></div>
-    </div>
-  </div>
-  <div id="modal-admin" class="modal-screen">
-    <div class="top-bar" style="background:#0D47A1;">
-      <button class="top-btn" onclick="closeModal('modal-admin')">‹</button>
-      <div class="top-title">🛡️ АДМИН-ПАНЕЛЬ</div>
-      <div style="font-size:12px; font-weight:800;">ID: <span id="admin-self-id">0000001</span></div>
-    </div>
-    <div class="section">
-      <div class="card" style="border-color:#EB5757;">
-        <div style="font-weight:900; font-size:15px; color:#C0392B; margin-bottom:6px;">🔨 Бан / Разбан игрока по ID</div>
-        <input type="text" id="adm-ban-id" class="input-box" placeholder="Введи ID (например: 0000002)" maxlength="7" />
-        <div class="admin-grid-btns">
-          <button class="btn-primary" style="background:#EB5757; border-bottom-color:#B03A2E;" onclick="adminBanPlayer(true)">Забанить ID</button>
-          <button class="btn-soft" onclick="adminBanPlayer(false)">Разбанить ID</button>
-        </div>
-        <div style="font-size:12px; color:var(--muted); margin-top:8px;">Забаненные ID: <b id="adm-banned-list">нет</b></div>
-      </div>
-      <div class="card" style="border-color:#2B87F3;">
-        <div style="font-weight:900; font-size:15px; color:#1565C0; margin-bottom:6px;">🎯 Кому изменить показатели?</div>
-        <input type="text" id="adm-target-id" class="input-box" placeholder="Пусто = СЕБЕ, или введи ID игрока" maxlength="7" />
-      </div>
-      <div class="card">
-        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">🪙 Монеты (добавить / убавить)</div>
-        <input type="number" id="adm-coins-val" class="input-box" placeholder="Количество монет" />
-        <div class="admin-grid-btns">
-          <button class="btn-green" onclick="adminModifyStat('coins', 1)">+ Добавить</button>
-          <button class="btn-soft" style="color:#C0392B;" onclick="adminModifyStat('coins', -1)">- Убавить</button>
-        </div>
-      </div>
-      <div class="card">
-        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">🏆 Рейтинг (добавить / убавить)</div>
-        <input type="number" id="adm-cups-val" class="input-box" placeholder="Количество рейтинга" />
-        <div class="admin-grid-btns">
-          <button class="btn-green" onclick="adminModifyStat('cups', 1)">+ Добавить</button>
-          <button class="btn-soft" style="color:#C0392B;" onclick="adminModifyStat('cups', -1)">- Убавить</button>
-        </div>
-      </div>
-      <div class="card">
-        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">📺 Подписчики канала (добавить / убавить)</div>
-        <input type="number" id="adm-subs-val" class="input-box" placeholder="Количество подписчиков" />
-        <div class="admin-grid-btns">
-          <button class="btn-green" onclick="adminModifyStat('subs', 1)">+ Добавить</button>
-          <button class="btn-soft" style="color:#C0392B;" onclick="adminModifyStat('subs', -1)">- Убавить</button>
+        <div style="display:flex; justify-content:space-between; padding:8px 0; font-weight:800; font-size:14px;">
+          <span>#3 • Любовь</span><span>40 751 🏆</span>
         </div>
       </div>
     </div>
   </div>
-  <div id="modal-studio" class="modal-screen">
-    <div class="top-bar">
-      <button class="top-btn" onclick="closeModal('modal-studio')">‹</button>
-      <div class="top-title">МОЯ СТУДИЯ И КАНАЛ</div>
-      <div class="coin-badge">🪙 <span id="studio-coins">250</span></div>
-    </div>
-    <div class="section">
-      <div class="studio-room" id="studio-canvas">
-        <div class="neon-sign">ON AIR • LIVE</div>
-        <div style="position:absolute; top:46px; right:14px; font-size:12px; font-weight:800; background:rgba(0,0,0,0.4); padding:4px 8px; border-radius:10px;">
-          ❤️ <span id="studio-likes">0</span> лайков
-        </div>
-        <div class="studio-setup">
-          <span id="item-light">💡</span>
-          <span id="item-pc">💻</span>
-          <span id="item-chair">🪑</span>
-          <span id="item-pet"></span>
-        </div>
-        <div id="boost-layer"></div>
+
+  <!-- ВКЛАДКА: ЧАТЫ -->
+  <div class="tab-view" id="tab-chats">
+    <div class="card">
+      <div class="card-title"><span>🌐 Общий чат (MQTT Live)</span></div>
+      <div class="chat-box" id="chat-messages">
+        <div class="chat-msg"><strong>Система:</strong> Добро пожаловать в ХАЙП АРЕНУ!</div>
       </div>
-      <div class="card">
-        <div class="row-between" style="margin-bottom:6px;">
-          <span style="font-weight:800; font-size:15px;">📹 Стрим / Видео (10:00)</span>
-          <span style="font-size:12px; font-weight:800; color:#2B87F3;">Подписчики: <span id="studio-subs">0</span></span>
-        </div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          Лови в комнате кнопки <b>x2</b> (часто) и <b>x5</b> (редко) для ускорения таймера стрима!
-        </div>
-        <div id="stream-idle">
-          <button class="btn-primary" onclick="startStream10Min()">▶ Запустить стрим на 10:00</button>
-        </div>
-        <div id="stream-active" class="hidden">
-          <div class="row-between" style="background:#EEF4FA; padding:10px 14px; border-radius:14px; margin-bottom:8px;">
-            <span style="font-weight:800; color:#EB5757;">🔴 ЭФИР</span>
-            <span style="font-weight:900; font-size:18px;" id="stream-timer">10:00</span>
-            <span style="font-size:12px; font-weight:800; color:#27AE60;" id="stream-speed-badge">x1</span>
-          </div>
-          <div class="mini-bar" style="height:8px;"><div class="mini-bar-fill" id="stream-progress" style="width:0%; background:#EB5757;"></div></div>
-        </div>
-      </div>
-      <div class="card">
-        <div style="font-weight:800; font-size:15px; margin-bottom:8px;">🛋️ Украсить комнату (монеты не фармятся)</div>
-        <div id="studio-shop-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="text" id="chat-input" class="light-input" style="margin-bottom:0;" maxlength="140" onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="btn-sm" onclick="sendChat()">➤</button>
       </div>
     </div>
   </div>
-  <div id="modal-clan" class="modal-screen">
-    <div class="top-bar">
-      <button class="top-btn" onclick="closeModal('modal-clan')">‹</button>
-      <div class="top-title">КЛАНЫ</div>
-      <div class="coin-badge">🪙 <span id="clan-coins">250</span></div>
+
+  <!-- ВКЛАДКА: МАГАЗИН -->
+  <div class="tab-view" id="tab-shop">
+    <div class="card">
+      <div class="card-title"><span>😎 Эмоции и образы</span><span>🪙 <span id="shop-coins">0</span></span></div>
+      <div id="shop-list" style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;"></div>
     </div>
-    <div class="section" id="clan-create-view">
-      <div class="card">
-        <h3 style="font-size:18px; font-weight:900; margin-bottom:10px;">Создать клан (100 🪙)</h3>
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <input type="text" id="new-clan-name" class="input-box" placeholder="Название клана" maxlength="14" style="flex:2;" />
-          <input type="text" id="new-clan-tag" class="input-box" placeholder="ТЕГ" maxlength="4" style="flex:1; text-transform:uppercase;" />
-        </div>
-        <button class="btn-gold" onclick="createClan()">Создать клан за 🪙 100</button>
+  </div>
+
+  <!-- ВКЛАДКА: Я (ПРОФИЛЬ) -->
+  <div class="tab-view" id="tab-profile">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:52px; margin-bottom:6px;" id="prof-avatar">🧑‍💻</div>
+      <div style="font-size:20px; font-weight:900;" id="prof-nick">Игрок</div>
+      <div style="font-size:13px; color:var(--text-muted); font-weight:700; margin:4px 0 12px;">
+        Канал: <strong id="prof-subs">0</strong> подписчиков • ❤️ <strong id="prof-likes">0</strong>
+      </div>
+      <div style="background:#F1F5F9; padding:12px; border-radius:14px; margin-bottom:12px;">
+        <div style="font-size:11px; color:var(--text-muted); font-weight:700;">МОЙ ID АККАУНТА</div>
+        <div style="font-size:22px; font-weight:900; letter-spacing:2px; color:var(--primary);" id="prof-id">0000001</div>
+      </div>
+      <button class="btn-sm btn-purple" style="width:100%; margin-bottom:8px;" onclick="openStudioWithLoader()">🎥 Войти в Мою Студию</button>
+      <button class="btn-sm" style="width:100%; background:#1E293B; margin-bottom:8px;" onclick="openAdminGate()">🛡 Панель администратора</button>
+      <button class="btn-sm btn-red" style="width:100%;" onclick="logoutUser()">Выйти из аккаунта</button>
+    </div>
+  </div>
+</div>
+
+<!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-games" onclick="switchTab('games')"><span class="nav-icon">🎮</span><span>Игры</span></div>
+  <div class="nav-item" id="nav-tournaments" onclick="switchTab('tournaments')"><span class="nav-icon">🏆</span><span>Турниры</span></div>
+  <div class="nav-item" id="nav-chats" onclick="switchTab('chats')"><span class="nav-icon">💬</span><span>Чаты</span></div>
+  <div class="nav-item" id="nav-shop" onclick="switchTab('shop')"><span class="nav-icon">🛍️</span><span>Магазин</span></div>
+  <div class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="nav-icon">👤</span><span>Я</span></div>
+</div>
+
+<!-- ПОД-ЭКРАН: ПУТЬ К СЛАВЕ -->
+<div class="full-screen-view" id="glory-view">
+  <div class="top-header">
+    <button class="header-btn" onclick="closeSubScreen('glory-view')">‹</button>
+    <div class="header-title">ПУТЬ К СЛАВЕ</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div style="padding:16px;">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:32px; font-weight:900;">🏆 <span id="glory-cups">0</span></div>
+      <div style="font-size:13px; color:var(--text-muted); font-weight:700; margin-top:4px;">Победа в любой игре даёт <strong>+5 🏆</strong> к рейтингу</div>
+    </div>
+    <div id="glory-list"></div>
+  </div>
+</div>
+
+<!-- ПОД-ЭКРАН: КЛАНЫ -->
+<div class="full-screen-view" id="clan-view">
+  <div class="top-header">
+    <button class="header-btn" onclick="closeSubScreen('clan-view')">‹</button>
+    <div class="header-title">КЛАНЫ (СКВАДЫ)</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div style="padding:16px;" id="clan-content"></div>
+</div>
+<!-- ПОД-ЭКРАН: МОЯ СТУДИЯ И КАНАЛ -->
+<div class="full-screen-view" id="studio-view">
+  <div class="top-header" style="background:#0F0D1E;">
+    <button class="header-btn" onclick="closeStudioView()">‹</button>
+    <div class="header-title">МОЯ СТУДИЯ И КАНАЛ</div>
+    <div style="font-size:13px; font-weight:800;">🪙 <span id="studio-coins">0</span></div>
+  </div>
+  <div class="studio-room" id="studio-room-area">
+    <div style="position:absolute; top:12px; left:12px; background:rgba(239,68,68,0.9); padding:3px 10px; border-radius:99px; font-size:11px; font-weight:900;" id="studio-live-badge">OFFLINE</div>
+    <div style="position:absolute; top:12px; right:12px; background:rgba(255,255,255,0.15); padding:3px 10px; border-radius:99px; font-size:12px; font-weight:800;">❤️ <span id="studio-likes">0</span> лайков</div>
+    <div class="studio-items-stage" id="studio-stage">💡 💻 🪑</div>
+  </div>
+  <div style="padding:0 16px 24px;">
+    <div class="card" style="background:#1E1B4B; color:#fff; border:1px solid #4338CA;">
+      <div class="card-title"><span>📹 Стрим / Видео (10:00)</span><span>Подписчики: <strong id="studio-subs">0</strong></span></div>
+      <div style="font-size:12px; color:#C7D2FE; margin-bottom:12px;">Лови в комнате кнопки <strong>x2</strong> (часто) и <strong>x5</strong> (редко) для ускорения таймера стрима!</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <button class="btn-sm btn-red" id="btn-start-stream" onclick="startStudioStream()" style="flex:1;">▶ Запустить стрим на 10:00</button>
+        <div style="background:#0F172A; padding:10px 14px; border-radius:12px; font-weight:900; font-size:15px;" id="stream-timer-text">10:00</div>
       </div>
     </div>
-    <div class="section hidden" id="clan-dashboard-view">
-      <div class="card" style="background:linear-gradient(135deg, #2B87F3 0%, #154360 100%); color:#fff;">
-        <div style="font-size:20px; font-weight:900;" id="my-clan-title">Клан</div>
-        <div style="font-size:12px; opacity:0.9;">Уровень 1 • Лига сквадов</div>
+    <div class="card" style="background:#1E1B4B; color:#fff; border:1px solid #4338CA;">
+      <div class="card-title"><span>🛋️ Украсить комнату</span><span style="font-size:11px; color:#A5B4FC;">монеты не фармятся</span></div>
+      <div id="studio-shop-list" style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ПОЛНОЭКРАННЫЙ МАТЧ GOALRUSH -->
+<div class="full-screen-view" id="goalrush-view" style="z-index:350;">
+  <div id="goalrush-arena">
+    <div class="gr-hud">
+      <button class="header-btn" style="background:rgba(15,23,42,0.8);" onclick="exitGoalRush()">✕</button>
+      <div class="gr-score-pill">
+        <span style="color:#60A5FA;" id="gr-score-blue">0</span>
+        <span style="font-size:12px; color:#CBD5E1;" id="gr-timer">3:00</span>
+        <span style="color:#FB923C;" id="gr-score-red">0</span>
+      </div>
+      <div style="background:rgba(15,23,42,0.75); color:#fff; font-size:11px; font-weight:800; padding:5px 10px; border-radius:99px;">до 3 голов</div>
+    </div>
+    <div id="gr-replay-banner" onclick="skipGoalReplay()">🔴 ПОВТОР ГОЛА • тап — дальше</div>
+    <canvas id="gr-canvas"></canvas>
+    <div class="gr-controls">
+      <div class="gr-stick-zone" id="gr-stick"><div class="gr-stick-knob" id="gr-knob"></div></div>
+      <div class="gr-action-btns">
+        <button class="gr-btn-dash" onclick="grDash()">РЫВОК</button>
+        <button class="gr-btn-kick" onclick="grKick()">УДАР</button>
       </div>
     </div>
   </div>
-  <div id="modal-wheel" class="modal-screen">
-    <div class="top-bar">
-      <button class="top-btn" onclick="closeModal('modal-wheel')">‹</button>
-      <div class="top-title">КОЛЕСО ФОРТУНЫ</div>
-      <div class="coin-badge">🪙 <span id="wheel-coins">250</span></div>
+</div>
+
+<!-- ПОЛНОЭКРАННЫЙ РЕЖИМ ДЛЯ МОРСКОГО БОЯ, КАРТ 4Х И ЗАХВАТА ЗЕМЛИ -->
+<div class="full-screen-view" id="minigame-view" style="z-index:340;">
+  <div class="top-header">
+    <button class="header-btn" onclick="exitMiniGame()">✕</button>
+    <div class="header-title" id="mg-title">ИГРА</div>
+    <div style="font-size:12px; font-weight:800; color:#93C5FD;" id="mg-status">Матч</div>
+  </div>
+  <div style="padding:16px; flex:1; display:flex; flex-direction:column;" id="mg-body"></div>
+</div>
+
+<!-- МОДАЛКА: ПОИСК ИГРОКОВ ПО MQTT (5 СЕК) -->
+<div class="modal-overlay" id="modal-matchmaking">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:42px; margin-bottom:8px;" id="mm-icon">🎮</div>
+    <div style="font-size:19px; font-weight:900; margin-bottom:6px;" id="mm-title">Поиск соперников</div>
+    <div style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Поиск реальных игроков по MQTT... Старт через <strong id="mm-sec">5</strong> с (пустые слоты займут боты)</div>
+    <div id="mm-players" style="background:#F1F5F9; border-radius:14px; padding:10px; margin-bottom:14px; font-size:13px; font-weight:800;"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-sm" style="flex:1; background:#94A3B8;" onclick="cancelMatchmaking()">Отмена</button>
+      <button class="btn-sm btn-green" style="flex:1;" onclick="forceStartMatch()">⚡ Начать сейчас</button>
     </div>
-    <div class="section" style="text-align:center;">
-      <div class="card">
-        <div style="font-size:64px; margin:16px 0;">🎡</div>
-        <button class="btn-gold" id="spin-btn" onclick="spinWheel()">Крутить бесплатно!</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА: АДМИН-ПАНЕЛЬ (Yar01) -->
+<div class="modal-overlay" id="modal-admin">
+  <div class="modal-box">
+    <div class="card-title"><span>🛡 АДМИН-ПАНЕЛЬ</span><button class="btn-sm" style="background:#94A3B8; padding:4px 10px;" onclick="closeModal('modal-admin')">✕</button></div>
+
+    <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:14px; padding:12px; margin-bottom:12px;">
+      <label class="light-label" style="color:#1D4ED8;">📢 Сообщение на экран всем игрокам (MQTT)</label>
+      <input type="text" id="adm-broadcast-text" class="light-input" maxlength="160">
+      <button class="btn-sm" style="width:100%;" onclick="adminSendBroadcast()">Отправить всем на экран</button>
+    </div>
+
+    <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:14px; padding:12px; margin-bottom:12px;">
+      <label class="light-label" style="color:#B91C1C;">🔨 Бан / Разбан игрока по ID</label>
+      <input type="text" id="adm-ban-id" class="light-input" maxlength="7">
+      <div style="display:flex; gap:8px; margin-bottom:6px;">
+        <button class="btn-sm btn-red" style="flex:1;" onclick="adminBanToggle(true)">Забанить ID</button>
+        <button class="btn-sm btn-green" style="flex:1;" onclick="adminBanToggle(false)">Разбанить ID</button>
+      </div>
+      <div style="font-size:12px; font-weight:700; color:#7F1D1D;">Забаненные ID: <span id="adm-banned-list">нет</span></div>
+    </div>
+
+    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:12px;">
+      <label class="light-label">🎯 ID цели (пусто — изменить себе)</label>
+      <input type="text" id="adm-target-id" class="light-input" maxlength="7">
+      <label class="light-label">🪙 Монеты (количество)</label>
+      <input type="number" id="adm-val-coins" class="light-input">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="btn-sm btn-green" style="flex:1;" onclick="adminModify('coins', 1)">+ Добавить</button>
+        <button class="btn-sm btn-red" style="flex:1;" onclick="adminModify('coins', -1)">- Убавить</button>
+      </div>
+      <label class="light-label">🏆 Рейтинг (количество)</label>
+      <input type="number" id="adm-val-cups" class="light-input">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="btn-sm btn-green" style="flex:1;" onclick="adminModify('cups', 1)">+ Добавить</button>
+        <button class="btn-sm btn-red" style="flex:1;" onclick="adminModify('cups', -1)">- Убавить</button>
+      </div>
+      <label class="light-label">📺 Подписчики канала (количество)</label>
+      <input type="number" id="adm-val-subs" class="light-input">
+      <div style="display:flex; gap:8px;">
+        <button class="btn-sm btn-green" style="flex:1;" onclick="adminModify('subs', 1)">+ Добавить</button>
+        <button class="btn-sm btn-red" style="flex:1;" onclick="adminModify('subs', -1)">- Убавить</button>
       </div>
     </div>
   </div>
-  <div id="modal-tasks" class="modal-screen">
-    <div class="top-bar">
-      <button class="top-btn" onclick="closeModal('modal-tasks')">‹</button>
-      <div class="top-title">ЗАДАНИЯ</div>
-      <div class="coin-badge">🪙 <span id="tasks-coins">250</span></div>
-    </div>
-    <div class="section">
-      <div class="card row-between">
-        <div><b>🏆 Вход в ХАЙП АРЕНУ</b><br><span style="font-size:12px; color:#27AE60;">Готово!</span></div>
-        <button class="btn-green" onclick="claimTask(this, 25)">+25 🪙</button>
-      </div>
+</div>
+
+<!-- МОДАЛКИ: КОЛЕСО, ЗАДАНИЯ, ДРУЗЬЯ, ИНФО -->
+<div class="modal-overlay" id="modal-wheel">
+  <div class="modal-box" style="text-align:center;">
+    <div class="card-title"><span>🎡 Колесо фортуны</span><button class="btn-sm" style="background:#94A3B8; padding:4px 10px;" onclick="closeModal('modal-wheel')">✕</button></div>
+    <div style="font-size:74px; margin:14px 0;" id="wheel-spinner">🎡</div>
+    <div style="font-size:14px; font-weight:800; margin-bottom:12px;" id="wheel-result">Испытай удачу и выиграй монеты!</div>
+    <button class="btn-sm btn-gold" style="width:100%;" id="btn-spin-wheel" onclick="spinWheel()">Крутить бесплатно!</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-quests">
+  <div class="modal-box">
+    <div class="card-title"><span>📜 Задания</span><button class="btn-sm" style="background:#94A3B8; padding:4px 10px;" onclick="closeModal('modal-quests')">✕</button></div>
+    <div id="quests-list"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-friends">
+  <div class="modal-box">
+    <div class="card-title"><span>🤝 Друзья и ID</span><button class="btn-sm" style="background:#94A3B8; padding:4px 10px;" onclick="closeModal('modal-friends')">✕</button></div>
+    <div style="background:#F1F5F9; padding:10px; border-radius:12px; margin-bottom:12px; font-size:13px;">Мой ID аккаунта: <strong id="modal-my-id">0000001</strong></div>
+    <label class="light-label">ID друга для добавления</label>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="friend-add-id" class="light-input" style="margin-bottom:0;" maxlength="7">
+      <button class="btn-sm" onclick="addFriendById()">Добавить</button>
     </div>
   </div>
-  <div id="modal-friends" class="modal-screen">
-    <div class="top-bar">
-      <button class="top-btn" onclick="closeModal('modal-friends')">‹</button>
-      <div class="top-title">ДРУЗЬЯ И ID</div>
-      <div></div>
-    </div>
-    <div class="section">
-      <div class="card row-between">
-        <span>Мой ID аккаунта:</span>
-        <b id="friends-my-id">0000001</b>
-      </div>
-    </div>
+</div>
+
+<div class="modal-overlay" id="modal-info">
+  <div class="modal-box" style="text-align:center;">
+    <div class="card-title"><span>🔥 ХАЙП АРЕНА</span><button class="btn-sm" style="background:#94A3B8; padding:4px 10px;" onclick="closeModal('modal-info')">✕</button></div>
+    <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">Побеждай в 4 онлайн-играх, собирай кубки на Пути к славе, развивай Студию стримера и создавай свой клан!</p>
   </div>
-  <div id="modal-gameplay" class="modal-screen">
-    <div class="top-bar">
-      <button class="top-btn" onclick="exitGame()">✕</button>
-      <div class="top-title" id="gp-title">ИГРА</div>
-      <div class="coin-badge">🏆 +5 за победу</div>
-    </div>
-    <div id="gp-lobby" class="section" style="text-align:center; padding-top:30px;">
-      <div class="card">
-        <h3>Поиск реальных игроков по MQTT...</h3>
-        <p style="font-size:13px; color:var(--muted); margin:8px 0 14px;" id="gp-lobby-timer">Старт через 5 с • кого не найдём — сыграют боты</p>
-        <button class="btn-primary" onclick="forceStartMatch()">⚡ Начать сейчас</button>
-      </div>
-    </div>
-    <div id="gp-arena" class="section hidden">
-      <div class="card row-between">
-        <span style="font-weight:800;" id="gp-status">Твой ход!</span>
-        <span style="font-weight:900; color:#2B87F3;" id="gp-score">0 / 3</span>
-      </div>
-      <div id="gp-board-container"></div>
-    </div>
-  </div>
+</div>
 <script>
-  const defaultState = {
-    id: '0000001',
-    nick: 'Игрок',
-    isAdmin: false,
-    coins: 250,
-    cups: 0,
-    subs: 0,
-    likes: 0,
-    claimedGlory: [],
-<script>
-  const defaultState = {
-    id: '0000001',
-    nick: 'Игрок',
-    isAdmin: false,
-    coins: 250,
-    cups: 0,
-    subs: 0,
-    likes: 0,
-    claimedGlory: [],
-    bannedIds: [],
-    clan: null,
-    avatar: '🧑‍💻',
-    studioItems: { light: false, pc: false, chair: false, pet: false },
-    wheelFree: true
+const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
+const TOPIC_PREFIX = 'hype_arena_v3/';
+let mqttClient = null;
+let onlineUsers = {};
+let globalAccounts = JSON.parse(localStorage.getItem('ha_accounts_cache') || '{}');
+let bannedIds = JSON.parse(localStorage.getItem('ha_banned_cache') || '[]');
+let authMode = 'reg';
+let user = JSON.parse(localStorage.getItem('ha_current_user') || 'null');
+
+const DEFAULT_USER = () => ({
+  id: '0000001', nick: '', pass: '', coins: 0, cups: 0, subs: 0, likes: 0,
+  isAdmin: false, clan: null, friends: [], items: ['💡', '💻', '🪑'],
+  shopOwned: ['🧑‍💻'], avatar: '🧑‍💻', lastWheel: 0, questsDone: {}
+});
+
+function saveUser() {
+  if (!user) return;
+  localStorage.setItem('ha_current_user', JSON.stringify(user));
+  globalAccounts[user.nick.toLowerCase()] = user;
+  localStorage.setItem('ha_accounts_cache', JSON.stringify(globalAccounts));
+  if (mqttClient && mqttClient.connected) {
+    mqttClient.publish(TOPIC_PREFIX + 'accounts/' + encodeURIComponent(user.nick.toLowerCase()), JSON.stringify(user), { retain: true });
+    mqttClient.publish(TOPIC_PREFIX + 'online/' + user.id, JSON.stringify({ id: user.id, nick: user.nick, cups: user.cups, isAdmin: user.isAdmin }), { retain: true });
+  }
+  renderAllUI();
+}
+
+function initMQTT() {
+  const cid = 'ha_' + Math.random().toString(16).slice(2, 10);
+  const willTopic = user ? TOPIC_PREFIX + 'online/' + user.id : TOPIC_PREFIX + 'online/guest';
+  mqttClient = mqtt.connect(MQTT_URL, { clientId: cid, will: { topic: willTopic, payload: '', retain: true, qos: 0 } });
+
+  mqttClient.on('connect', () => {
+    mqttClient.subscribe(TOPIC_PREFIX + '#');
+    if (user) mqttClient.publish(TOPIC_PREFIX + 'online/' + user.id, JSON.stringify({ id: user.id, nick: user.nick, cups: user.cups, isAdmin: user.isAdmin }), { retain: true });
+  });
+
+  mqttClient.on('message', (topic, message) => {
+    const raw = message.toString();
+    const sub = topic.replace(TOPIC_PREFIX, '');
+    if (sub.startsWith('accounts/') && raw) {
+      try {
+        const acc = JSON.parse(raw);
+        globalAccounts[acc.nick.toLowerCase()] = acc;
+        localStorage.setItem('ha_accounts_cache', JSON.stringify(globalAccounts));
+        if (user && acc.id === user.id) { user = { ...user, ...acc }; localStorage.setItem('ha_current_user', JSON.stringify(user)); renderAllUI(); }
+      } catch (e) {}
+    } else if (sub.startsWith('online/')) {
+      const uid = sub.replace('online/', '');
+      if (!raw) delete onlineUsers[uid];
+      else { try { onlineUsers[uid] = JSON.parse(raw); } catch (e) {} }
+      const el = document.getElementById('ui-online-count');
+      if (el) el.innerText = Math.max(1, Object.keys(onlineUsers).length);
+    } else if (sub === 'chat' && raw) {
+      try { appendChatMsg(JSON.parse(raw)); } catch (e) {}
+    } else if (sub === 'admin_broadcast' && raw) {
+      try { const d = JSON.parse(raw); if (Date.now() - d.ts < 15000) showGlobalAdminAlert(d.text); } catch (e) {}
+    } else if (sub === 'banned') {
+      try {
+        bannedIds = JSON.parse(raw || '[]');
+        localStorage.setItem('ha_banned_cache', JSON.stringify(bannedIds));
+        if (user && bannedIds.includes(user.id)) { alert('Аккаунт заблокирован админом.'); logoutUser(); }
+        renderAdminBanned();
+      } catch (e) {}
+    } else if (sub.startsWith('admin_cmd/')) {
+      const targetId = sub.replace('admin_cmd/', '');
+      if (user && user.id === targetId && raw) {
+        try {
+          const cmd = JSON.parse(raw);
+          user.coins = Math.max(0, (user.coins || 0) + (cmd.coins || 0));
+          user.cups = Math.max(0, (user.cups || 0) + (cmd.cups || 0));
+          user.subs = Math.max(0, (user.subs || 0) + (cmd.subs || 0));
+          mqttClient.publish(topic, '', { retain: true });
+          saveUser();
+        } catch (e) {}
+      }
+    }
+  });
+}
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tab-btn-reg').classList.toggle('active', mode === 'reg');
+  document.getElementById('tab-btn-login').classList.toggle('active', mode === 'login');
+  document.getElementById('auth-submit-btn').innerText = mode === 'reg' ? 'Создать аккаунт 🚀' : 'Войти в ХАЙП АРЕНУ 🚀';
+  document.getElementById('auth-err').innerText = '';
+}
+
+function submitAuth() {
+  const nick = document.getElementById('auth-nick').value.trim();
+  const pass = document.getElementById('auth-pass').value.trim();
+  const errEl = document.getElementById('auth-err');
+  if (nick.length < 2) { errEl.innerText = 'Ник минимум 2 символа'; return; }
+  if (pass.length < 3) { errEl.innerText = 'Пароль минимум 3 символа'; return; }
+  const key = nick.toLowerCase();
+  const existing = globalAccounts[key];
+  if (authMode === 'reg') {
+    if (existing) { errEl.innerText = 'Этот ник уже занят!'; return; }
+    user = DEFAULT_USER();
+    user.id = String(Object.keys(globalAccounts).length + 1).padStart(7, '0');
+    user.nick = nick; user.pass = pass; user.coins = 0;
+  } else {
+    if (!existing) { errEl.innerText = 'Аккаунт не найден'; return; }
+    if (existing.pass !== pass) { errEl.innerText = 'Неверный пароль'; return; }
+    if (bannedIds.includes(existing.id)) { errEl.innerText = 'Аккаунт забанен'; return; }
+    user = existing;
+  }
+  document.getElementById('auth-screen').style.display = 'none';
+  runLoader('🔥', 'ХАЙП АРЕНА', 'Загрузка портала...', 'linear-gradient(135deg, #0F172A, #1E3A8A)', () => { saveUser(); buildTournamentHub(); });
+}
+
+function logoutUser() {
+  if (mqttClient && mqttClient.connected && user) mqttClient.publish(TOPIC_PREFIX + 'online/' + user.id, '', { retain: true });
+  localStorage.removeItem('ha_current_user');
+  user = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+function runLoader(icon, title, desc, bg, callback) {
+  const el = document.getElementById('loader-screen');
+  document.getElementById('loader-icon').innerText = icon;
+  document.getElementById('loader-title').innerText = title;
+  document.getElementById('loader-desc').innerText = desc;
+  el.style.background = bg; el.style.display = 'flex';
+  const bar = document.getElementById('loader-bar-fill'), pct = document.getElementById('loader-pct');
+  bar.style.width = '0%'; pct.innerText = '0%';
+  const duration = Math.floor(Math.random() * 4001) + 1000, start = Date.now();
+  const timer = setInterval(() => {
+    const p = Math.min(100, Math.floor(((Date.now() - start) / duration) * 100));
+    bar.style.width = p + '%'; pct.innerText = p + '%';
+    if (p >= 100) { clearInterval(timer); setTimeout(() => { el.style.display = 'none'; if (callback) callback(); }, 120); }
+  }, 40);
+}
+/* ТУРНИРЫ КАК В GOALRUSH ДЛЯ ВСЕХ 4 ИГР */
+const TOUR_GAMES = {
+  goalrush: { name: 'GoalRush', icon: '⚽' },
+  territory: { name: 'Захват земли', icon: '🗺️' },
+  cards: { name: 'Карты 4×', icon: '🃏' },
+  battleship: { name: 'Морской бой', icon: '🚢' }
+};
+const TOUR_LEAGUES = [
+  { icon: '🌍', name: 'Мировая', p1: 100, p2: 60, p3: 30, belt: 'Бронзовый пояс' },
+  { icon: '👑', name: 'Королевская', p1: 200, p2: 120, p3: 60, belt: 'Серебряный пояс' },
+  { icon: '🏆', name: 'Чемпионская', p1: 350, p2: 200, p3: 100, belt: 'Золотой пояс' }
+];
+let selectedTourGame = 'goalrush', selectedTourLeague = 0, activeTourState = null;
+
+function buildTournamentHub() {
+  const wrap = document.getElementById('tab-tournaments');
+  if (!wrap) return;
+  const g = TOUR_GAMES[selectedTourGame], lg = TOUR_LEAGUES[selectedTourLeague];
+  const gTabs = Object.keys(TOUR_GAMES).map(k => {
+    const act = k === selectedTourGame ? 'background:var(--primary);color:#fff;' : 'background:#F1F5F9;color:var(--text-main);';
+    return '<button onclick="selectedTourGame=\'' + k + '\';buildTournamentHub()" style="flex:1;padding:8px 4px;border:none;border-radius:12px;font-weight:800;font-size:11px;cursor:pointer;' + act + '">' + TOUR_GAMES[k].icon + ' ' + TOUR_GAMES[k].name + '</button>';
+  }).join('');
+  const lTabs = TOUR_LEAGUES.map((l, i) => {
+    const act = i === selectedTourLeague ? 'border:2px solid #F59E0B;background:#FFFBEB;' : 'border:1px solid #E2E8F0;background:#fff;';
+    return '<div onclick="selectedTourLeague=' + i + ';buildTournamentHub()" style="flex:1;padding:8px;border-radius:14px;text-align:center;cursor:pointer;' + act + '"><div style="font-size:20px;">' + l.icon + '</div><div style="font-size:11px;font-weight:800;">' + l.name + '</div></div>';
+  }).join('');
+
+  let brHtml = '';
+  if (activeTourState) {
+    const s = activeTourState;
+    brHtml = '<div class="card" style="border:2px solid var(--primary);"><div class="card-title"><span>📊 Сетка: ' + TOUR_GAMES[s.game].icon + ' ' + TOUR_GAMES[s.game].name + '</span><span style="font-size:12px;color:var(--primary);">' + (s.stage === 'semi' ? 'Полуфинал' : 'ФИНАЛ') + '</span></div>' +
+      '<div style="background:#F8FAFC;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px;"><div>👤 ' + user.nick + ' — <strong>' + (s.semi1Done ? 'Победа ✅' : 'В игре') + '</strong></div><div style="color:var(--text-muted);">🤖 ' + s.bot1 + '</div></div>' +
+      '<div style="background:#F8FAFC;border-radius:12px;padding:10px;margin-bottom:10px;font-size:13px;"><div>🤖 ' + s.bot2 + ' — <strong>Финалист ✅</strong></div><div style="color:var(--text-muted);">🤖 ' + s.bot3 + '</div></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn-sm" style="background:#94A3B8;" onclick="activeTourState=null;buildTournamentHub()">Выйти</button><button class="btn-sm btn-green" style="flex:1;" onclick="prepareGame(activeTourState.game,true)">⚔️ Играть матч сетки</button></div></div>';
+  }
+  wrap.innerHTML = '<div class="card"><div class="card-title"><span>🏆 ТУРНИРЫ (🌍 &gt; 👑 &gt; 🏆)</span><span style="font-size:12px;color:var(--primary);cursor:pointer;" onclick="showTourRewards()">Награды ❯</span></div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:10px;">' + gTabs + '</div><div style="display:flex;gap:6px;margin-bottom:10px;">' + lTabs + '</div>' +
+    '<div style="background:linear-gradient(135deg,#1E293B,#0F172A);color:#fff;border-radius:16px;padding:14px;">' +
+    '<div style="font-size:16px;font-weight:900;margin-bottom:4px;">' + g.icon + ' Кубок: ' + g.name + ' (' + lg.icon + ')</div>' +
+    '<div style="font-size:12px;color:#CBD5E1;margin-bottom:10px;">🥇 ' + lg.belt + ' + 🪙 ' + lg.p1 + ' • 🥈 🪙 ' + lg.p2 + ' • 🥉 🪙 ' + lg.p3 + '</div>' +
+    '<button class="btn-sm btn-gold" style="width:100%;" onclick="startTournamentSearch()">📊 Участвовать и открыть сетку</button></div></div>' + brHtml +
+    '<div class="card"><div class="card-title">👑 Топ игроков</div>' +
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #F1F5F9;font-weight:800;font-size:14px;"><span>#1 • Ваня Б. 👑</span><span>48 624 🏆</span></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #F1F5F9;font-weight:800;font-size:14px;"><span>#2 • SR [TIGR]</span><span>40 824 🏆</span></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;font-weight:800;font-size:14px;"><span>#3 • Любовь</span><span>40 751 🏆</span></div></div>';
+}
+
+function showTourRewards() {
+  const lg = TOUR_LEAGUES[selectedTourLeague];
+  alert('Награды (' + lg.name + '):\n🥇 ' + lg.belt + ' + ' + lg.p1 + ' монет + 15 кубков\n🥈 ' + lg.p2 + ' монет\n🥉 ' + lg.p3 + ' монет');
+}
+function startTournamentSearch() {
+  const b = ['Серёга', 'КиберКот', 'Макс_PRO', 'Тигр77', 'Влад_Хайп', 'Алиса_GG'].sort(() => Math.random() - 0.5);
+  activeTourState = { game: selectedTourGame, league: selectedTourLeague, stage: 'semi', semi1Done: false, bot1: b[0], bot2: b[1], bot3: b[2] };
+  buildTournamentHub();
+}
+function onTournamentMatchWin() {
+  if (!activeTourState) return;
+  const lg = TOUR_LEAGUES[activeTourState.league];
+  if (activeTourState.stage === 'semi') {
+    activeTourState.semi1Done = true;
+    activeTourState.stage = 'final';
+    alert('Победа в полуфинале! Впереди ФИНАЛ против ' + activeTourState.bot2 + '!');
+  } else {
+    user.coins += lg.p1;
+    user.cups += 15;
+    alert('🏆 ЧЕМПИОН ТУРНИРА! Награда: ' + lg.belt + ' + ' + lg.p1 + ' монет и +15 🏆!');
+    activeTourState = null;
+    saveUser();
+  }
+  switchTab('tournaments');
+  buildTournamentHub();
+}
+/* СТУДИЯ И БУСТЫ X2 / X5 (СТРОГО ВНУТРИ ЭКРАНА СТУДИИ) */
+let streamInterval = null, boostSpawnInterval = null, streamSecondsLeft = 0;
+
+function openStudioWithLoader() {
+  runLoader('🎥', 'МОЯ СТУДИЯ И КАНАЛ', 'Настройка камер и софитов...', 'linear-gradient(135deg, #312E81, #7E22CE)', () => {
+    openSubScreen('studio-view');
+    renderStudioShop();
+  });
+}
+
+function closeStudioView() {
+  clearStudioBoosts();
+  closeSubScreen('studio-view');
+}
+
+function clearStudioBoosts() {
+  if (boostSpawnInterval) { clearInterval(boostSpawnInterval); boostSpawnInterval = null; }
+  document.querySelectorAll('#studio-room-area .boost-btn').forEach(b => b.remove());
+}
+
+function startStudioStream() {
+  if (streamInterval) return;
+  streamSecondsLeft = 600;
+  document.getElementById('studio-live-badge').innerText = 'ON AIR • LIVE';
+  document.getElementById('btn-start-stream').disabled = true;
+  document.getElementById('btn-start-stream').innerText = '🔴 ЭФИР ИДЁТ...';
+
+  streamInterval = setInterval(() => {
+    streamSecondsLeft--;
+    document.getElementById('stream-timer-text').innerText = String(Math.floor(streamSecondsLeft / 60)).padStart(2, '0') + ':' + String(streamSecondsLeft % 60).padStart(2, '0');
+    if (streamSecondsLeft <= 0) finishStudioStream();
+  }, 1000);
+
+  boostSpawnInterval = setInterval(() => {
+    if (document.getElementById('studio-view').style.display !== 'flex') return;
+    const room = document.getElementById('studio-room-area');
+    const isRare = Math.random() < 0.22;
+    const btn = document.createElement('button');
+    btn.className = 'boost-btn ' + (isRare ? 'boost-x5' : 'boost-x2');
+    btn.innerText = isRare ? 'x5' : 'x2';
+    btn.style.left = (15 + Math.random() * 68) + '%';
+    btn.style.top = (22 + Math.random() * 48) + '%';
+    btn.onclick = () => {
+      if (document.getElementById('studio-view').style.display !== 'flex') return;
+      streamSecondsLeft = Math.max(0, streamSecondsLeft - (isRare ? 90 : 30));
+      document.getElementById('stream-timer-text').innerText = String(Math.floor(streamSecondsLeft / 60)).padStart(2, '0') + ':' + String(streamSecondsLeft % 60).padStart(2, '0');
+      btn.remove();
+      if (streamSecondsLeft <= 0) finishStudioStream();
+    };
+    room.appendChild(btn);
+    setTimeout(() => { if (btn.parentNode) btn.remove(); }, 3200);
+  }, 3500);
+}
+
+function finishStudioStream() {
+  clearInterval(streamInterval);
+  streamInterval = null;
+  clearStudioBoosts();
+  const gained = Math.floor(Math.random() * 40) + 25;
+  user.subs += gained;
+  document.getElementById('studio-live-badge').innerText = 'OFFLINE';
+  document.getElementById('btn-start-stream').disabled = false;
+  document.getElementById('btn-start-stream').innerText = '▶ Запустить стрим на 10:00';
+  document.getElementById('stream-timer-text').innerText = '10:00';
+  saveUser();
+  alert('Эфир завершён! Пришло +' + gained + ' подписчиков!');
+}
+
+const STUDIO_DECOR = [
+  { icon: '🎙️', name: 'Микрофон', price: 40 },
+  { icon: '🖥️', name: '3 Монитора', price: 90 },
+  { icon: '🐱', name: 'Кот-стример', price: 120 },
+  { icon: '🌈', name: 'Неон', price: 60 }
+];
+
+function renderStudioShop() {
+  document.getElementById('studio-shop-list').innerHTML = STUDIO_DECOR.map(d => {
+    const owned = user.items.includes(d.icon);
+    return '<div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;text-align:center;"><div style="font-size:28px;">' + d.icon + '</div><div style="font-size:12px;font-weight:800;margin:4px 0;">' + d.name + '</div><button class="btn-sm ' + (owned ? 'btn-green' : 'btn-gold') + '" style="width:100%;padding:6px;" onclick="buyStudioItem(\'' + d.icon + '\',' + d.price + ')">' + (owned ? 'Куплено' : '🪙 ' + d.price) + '</button></div>';
+  }).join('');
+}
+
+function buyStudioItem(icon, price) {
+  if (user.items.includes(icon) || user.coins < price) return;
+  user.coins -= price;
+  user.items.push(icon);
+  saveUser();
+  renderStudioShop();
+}
+
+/* АДМИН-ПАНЕЛЬ (Yar01) + ГЛОБАЛЬНАЯ РАССЫЛКА ВСЕМ НА ЭКРАН */
+function openAdminGate() {
+  if (user.isAdmin) { openModal('modal-admin'); renderAdminBanned(); return; }
+  const pwd = prompt('Пароль администратора:');
+  if (pwd === 'Yar01') {
+    user.isAdmin = true;
+    saveUser();
+    openModal('modal-admin');
+    renderAdminBanned();
+  }
+}
+
+function adminSendBroadcast() {
+  const text = document.getElementById('adm-broadcast-text').value.trim();
+  if (!text) return;
+  if (mqttClient && mqttClient.connected) {
+    mqttClient.publish(TOPIC_PREFIX + 'admin_broadcast', JSON.stringify({ text, ts: Date.now() }));
+  }
+  showGlobalAdminAlert(text);
+  document.getElementById('adm-broadcast-text').value = '';
+}
+
+function showGlobalAdminAlert(text) {
+  document.getElementById('global-admin-text').innerText = text;
+  document.getElementById('global-admin-alert').style.display = 'block';
+}
+
+function adminBanToggle(isBan) {
+  const tid = document.getElementById('adm-ban-id').value.trim().padStart(7, '0');
+  if (!tid || tid === '0000000') return;
+  if (isBan && !bannedIds.includes(tid)) bannedIds.push(tid);
+  if (!isBan) bannedIds = bannedIds.filter(x => x !== tid);
+  localStorage.setItem('ha_banned_cache', JSON.stringify(bannedIds));
+  if (mqttClient && mqttClient.connected) {
+    mqttClient.publish(TOPIC_PREFIX + 'banned', JSON.stringify(bannedIds), { retain: true });
+  }
+  renderAdminBanned();
+}
+
+function renderAdminBanned() {
+  const el = document.getElementById('adm-banned-list');
+  if (el) el.innerText = bannedIds.length ? bannedIds.join(', ') : 'нет';
+}
+
+function adminModify(type, sign) {
+  const raw = document.getElementById('adm-target-id').value.trim();
+  const targetId = raw ? raw.padStart(7, '0') : user.id;
+  const map = { coins: 'adm-val-coins', cups: 'adm-val-cups', subs: 'adm-val-subs' };
+  const amount = Math.abs(parseInt(document.getElementById(map[type]).value || '0', 10)) * sign;
+  if (!amount) return;
+  if (targetId === user.id) {
+    user[type] = Math.max(0, (user[type] || 0) + amount);
+    saveUser();
+  } else if (mqttClient && mqttClient.connected) {
+    const c = { coins: 0, cups: 0, subs: 0 };
+    c[type] = amount;
+    mqttClient.publish(TOPIC_PREFIX + 'admin_cmd/' + targetId, JSON.stringify(c), { retain: true });
+  }
+  alert('Применено для ID: ' + targetId);
+}
+/* ПОИСК СОПЕРНИКОВ И ЗАГРУЗКА 1-5 СЕК ДЛЯ ИГР */
+let pendingGame = null, isTourMatch = false, mmTimer = null, mmSeconds = 5;
+
+const GAME_LOADERS = {
+  goalrush: { icon: '⚽', title: 'GOALRUSH', desc: 'Загрузка футбольного стадиона...', bg: 'linear-gradient(135deg, #16A34A, #065F46)' },
+  territory: { icon: '🗺️', title: 'ЗАХВАТ ЗЕМЛИ', desc: 'Сканирование карты кланов...', bg: 'linear-gradient(135deg, #7C3AED, #3B0764)' },
+  cards: { icon: '🃏', title: 'КАРТЫ 4×', desc: 'Тасовка колоды и настройка стола...', bg: 'linear-gradient(135deg, #059669, #064E3B)' },
+  battleship: { icon: '🚢', title: 'МОРСКОЙ БОЙ', desc: 'Калибровка морского сонара...', bg: 'linear-gradient(135deg, #0284C7, #0C4A6E)' }
+};
+
+function prepareGame(gameKey, fromTournament) {
+  pendingGame = gameKey;
+  isTourMatch = !!fromTournament;
+  const info = GAME_LOADERS[gameKey];
+  document.getElementById('mm-icon').innerText = info.icon;
+  document.getElementById('mm-title').innerText = info.title;
+  mmSeconds = 5;
+  document.getElementById('mm-sec').innerText = mmSeconds;
+  const onlineNames = Object.values(onlineUsers).filter(u => u.id !== user.id).map(u => '🟢 ' + u.nick);
+  const botName = isTourMatch && activeTourState ? (activeTourState.stage === 'semi' ? activeTourState.bot1 : activeTourState.bot2) : 'Серёга (Бот)';
+  document.getElementById('mm-players').innerHTML = '👤 ' + user.nick + ' (Ты)<br>' + (onlineNames[0] || '🤖 ' + botName);
+  openModal('modal-matchmaking');
+
+  if (mmTimer) clearInterval(mmTimer);
+  mmTimer = setInterval(() => {
+    mmSeconds--;
+    document.getElementById('mm-sec').innerText = Math.max(0, mmSeconds);
+    if (mmSeconds <= 0) forceStartMatch();
+  }, 1000);
+}
+
+function cancelMatchmaking() {
+  if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
+  closeModal('modal-matchmaking');
+}
+
+function forceStartMatch() {
+  if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
+  closeModal('modal-matchmaking');
+  const g = pendingGame;
+  const ld = GAME_LOADERS[g];
+  runLoader(ld.icon, ld.title, ld.desc, ld.bg, () => {
+    if (g === 'goalrush') startGoalRushMatch();
+    else startMiniGame(g);
+  });
+}
+
+function finishGameMatch(won) {
+  if (won) {
+    if (isTourMatch) {
+      onTournamentMatchWin();
+      return;
+    }
+    user.cups += 5;
+    user.coins += 20;
+    saveUser();
+    alert('🎉 ПОБЕДА!\nНаграда: +5 🏆 к рейтингу и +20 🪙!');
+  } else {
+    if (isTourMatch) {
+      activeTourState = null;
+      buildTournamentHub();
+      alert('Поражение в турнире! Попробуй ещё раз.');
+    } else {
+      alert('Матч окончен. В следующий раз повезёт!');
+    }
+  }
+}
+
+/* ВСТРОЕННЫЙ ФУТБОЛ GOALRUSH — ЛОГИКА И УПРАВЛЕНИЕ */
+let grLoopId = null, grTimeLeft = 180, grTimeTick = null, grReplayTimer = null;
+let grState = null;
+
+function startGoalRushMatch() {
+  openSubScreen('goalrush-view');
+  const canvas = document.getElementById('gr-canvas');
+  canvas.width = canvas.offsetWidth || 380;
+  canvas.height = canvas.offsetHeight || 640;
+  const W = canvas.width, H = canvas.height;
+  const oppName = isTourMatch && activeTourState ? (activeTourState.stage === 'semi' ? activeTourState.bot1 : activeTourState.bot2) : 'Серёга';
+
+  grTimeLeft = 180;
+  document.getElementById('gr-score-blue').innerText = '0';
+  document.getElementById('gr-score-red').innerText = '0';
+  document.getElementById('gr-timer').innerText = '3:00';
+  document.getElementById('gr-replay-banner').style.display = 'none';
+
+  grState = {
+    W, H, scoreBlue: 0, scoreRed: 0, oppName, isReplay: false, dashCd: 0,
+    p1: { x: W / 2, y: H * 0.65, vx: 0, vy: 0, r: 16, speed: 3.4 },
+    p2: { x: W / 2, y: H * 0.35, vx: 0, vy: 0, r: 16, speed: 2.9 },
+    gkTop: { x: W / 2, y: 92, dir: 1 },
+    gkBot: { x: W / 2, y: H - 56, dir: -1 },
+    ball: { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 9 },
+    joy: { dx: 0, dy: 0 }
   };
 
-  let state = JSON.parse(localStorage.getItem('hype_arena_state')) || defaultState;
-  function saveState() { localStorage.setItem('hype_arena_state', JSON.stringify(state)); }
+  setupGoalRushStick();
+  if (grTimeTick) clearInterval(grTimeTick);
+  grTimeTick = setInterval(() => {
+    if (!grState || grState.isReplay) return;
+    grTimeLeft--;
+    const m = Math.floor(grTimeLeft / 60), s = String(grTimeLeft % 60).padStart(2, '0');
+    document.getElementById('gr-timer').innerText = m + ':' + s;
+    if (grTimeLeft <= 0) endGoalRush(grState.scoreBlue >= grState.scoreRed);
+  }, 1000);
 
-  const gloryMilestones = [
-    { req: 5, reward: '🪙 +30 монет', coins: 30 },
-    { req: 25, reward: '🪙 +50 монет', coins: 50 },
-    { req: 50, reward: '😎 Эмоция «Огонь» +75 🪙', coins: 75 }
-  ];
-  for (let r = 100; r <= 1000; r += 100) {
-    gloryMilestones.push({
-      req: r,
-      reward: r === 500 ? '💚 Лига Изумруд +250 🪙' : (r === 1000 ? '💎 Лига Платина +400 🪙' : `🪙 +${100 + r / 5} монет`),
-      coins: r === 500 ? 250 : (r === 1000 ? 400 : Math.floor(100 + r / 5))
-    });
+  if (grLoopId) cancelAnimationFrame(grLoopId);
+  const loop = () => {
+    if (!grState) return;
+    updateGoalRush();
+    drawGoalRush();
+    grLoopId = requestAnimationFrame(loop);
+  };
+  grLoopId = requestAnimationFrame(loop);
+}
+
+function setupGoalRushStick() {
+  const zone = document.getElementById('gr-stick'), knob = document.getElementById('gr-knob');
+  let active = false;
+  const move = (cx, cy) => {
+    const rect = zone.getBoundingClientRect();
+    const ox = rect.left + rect.width / 2, oy = rect.top + rect.height / 2;
+    let dx = cx - ox, dy = cy - oy;
+    const dist = Math.hypot(dx, dy), max = 36;
+    if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    if (grState) { grState.joy.dx = dx / max; grState.joy.dy = dy / max; }
+  };
+  const end = () => { active = false; knob.style.transform = 'translate(0,0)'; if (grState) { grState.joy.dx = 0; grState.joy.dy = 0; } };
+  zone.onpointerdown = e => { active = true; move(e.clientX, e.clientY); };
+  window.onpointermove = e => { if (active) move(e.clientX, e.clientY); };
+  window.onpointerup = end;
+}
+
+function grDash() {
+  if (!grState || grState.dashCd > 0) return;
+  grState.dashCd = 45;
+  const dx = grState.joy.dx || 0, dy = grState.joy.dy || -1;
+  grState.p1.vx = dx * 11; grState.p1.vy = dy * 11;
+}
+
+function grKick() {
+  if (!grState) return;
+  const b = grState.ball, p = grState.p1;
+  if (Math.hypot(b.x - p.x, b.y - p.y) < 42) {
+    const ang = Math.atan2(72 - b.y, (grState.W / 2) - b.x);
+    b.vx = Math.cos(ang) * 9.5;
+    b.vy = Math.sin(ang) * 9.5;
   }
-  for (let r = 1500; r <= 100000; r += 500) {
-    const isSpecial = r % 5000 === 0;
-    gloryMilestones.push({
-      req: r,
-      reward: isSpecial ? '👑 Элитный рубеж +1 500 🪙' : `🪙 +${300 + Math.floor(r / 100)} монет`,
-      coins: isSpecial ? 1500 : 300 + Math.floor(r / 100)
-    });
-  }
+}
 
-  let mqttClient = null;
-  const onlinePeers = new Map();
+function updateGoalRush() {
+  const s = grState, W = s.W, H = s.H, p1 = s.p1, p2 = s.p2, b = s.ball;
+  if (s.dashCd > 0) s.dashCd--;
 
-  window.addEventListener('DOMContentLoaded', () => {
-    if (localStorage.getItem('hype_arena_registered')) {
-      document.getElementById('auth-screen').style.display = 'none';
-      bootApp();
+  p1.x += s.joy.dx * p1.speed + p1.vx;
+  p1.y += s.joy.dy * p1.speed + p1.vy;
+  p1.vx *= 0.82; p1.vy *= 0.82;
+  p1.x = Math.max(24, Math.min(W - 24, p1.x));
+  p1.y = Math.max(85, Math.min(H - 45, p1.y));
+
+  const targetY = b.y < H * 0.65 ? b.y - 10 : H * 0.32;
+  const angBot = Math.atan2(targetY - p2.y, b.x - p2.x);
+  p2.x += Math.cos(angBot) * p2.speed;
+  p2.y += Math.sin(angBot) * p2.speed;
+  p2.x = Math.max(24, Math.min(W - 24, p2.x));
+  p2.y = Math.max(85, Math.min(H - 45, p2.y));
+
+  const goalW = 110, gLeft = (W - goalW) / 2, gRight = (W + goalW) / 2;
+  s.gkTop.x += s.gkTop.dir * 1.8;
+  if (s.gkTop.x < gLeft + 14 || s.gkTop.x > gRight - 14) s.gkTop.dir *= -1;
+  s.gkBot.x += s.gkBot.dir * 1.8;
+  if (s.gkBot.x < gLeft + 14 || s.gkBot.x > gRight - 14) s.gkBot.dir *= -1;
+
+  [p1, p2].forEach((pl, idx) => {
+    const d = Math.hypot(b.x - pl.x, b.y - pl.y);
+    if (d < pl.r + b.r) {
+      const a = Math.atan2(b.y - pl.y, b.x - pl.x);
+      const power = idx === 1 ? 6.5 : 4.8;
+      b.vx = Math.cos(a) * power;
+      b.vy = Math.sin(a) * power;
+      if (idx === 1 && Math.random() < 0.25) {
+        const shot = Math.atan2((H - 40) - b.y, (W / 2) - b.x);
+        b.vx = Math.cos(shot) * 8.2; b.vy = Math.sin(shot) * 8.2;
+      }
     }
   });
 
-  function registerPlayer() {
-    const val = document.getElementById('auth-nick-input').value.trim();
-    if (!val) return showToast('Введи свой никнейм!');
-    state.nick = val;
-    if (!localStorage.getItem('hype_arena_registered')) {
-      state.id = '0000001';
-      localStorage.setItem('hype_arena_registered', '1');
-    }
-    saveState();
-    document.getElementById('auth-screen').style.display = 'none';
-    bootApp();
-  }
-
-  function bootApp() {
-    renderGloryRoad();
-    renderStudioShop();
-    renderShop();
-    updateUI();
-    runUniqueLoader('portal', 'ХАЙП АРЕНА', 'Подключаем реальных игроков по MQTT...', () => connectMQTT());
-  }
-
-  function connectMQTT() {
-    if (typeof mqtt === 'undefined') {
-      document.getElementById('mqtt-status-text').textContent = 'MQTT: офлайн';
-      return;
-    }
-    const clientId = 'hype_' + state.id + '_' + Math.floor(Math.random() * 10000);
-    try {
-      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-        clientId,
-        will: {
-          topic: 'hypearena/presence/' + state.id,
-          payload: JSON.stringify({ id: state.id, online: false }),
-          qos: 0,
-          retain: false
-        }
-      });
-      mqttClient.on('connect', () => {
-        document.getElementById('mqtt-status-text').textContent = 'MQTT: в сети';
-        mqttClient.subscribe('hypearena/presence/+');
-        mqttClient.subscribe('hypearena/chat');
-        mqttClient.subscribe('hypearena/admin');
-        broadcastPresence();
-        setInterval(broadcastPresence, 5000);
-      });
-      mqttClient.on('message', (topic, message) => {
-        const data = JSON.parse(message.toString());
-        if (topic.startsWith('hypearena/presence/')) {
-          if (data.online) onlinePeers.set(data.id, { nick: data.nick, lastSeen: Date.now() });
-          else onlinePeers.delete(data.id);
-          refreshOnlineUI();
-        } else if (topic === 'hypearena/chat') {
-          appendChatMessage(data.nick, data.id, data.text, data.isAdmin);
-        } else if (topic === 'hypearena/admin') {
-          handleAdminCommand(data);
-        }
-      });
-    } catch (e) {
-      document.getElementById('mqtt-status-text').textContent = 'MQTT: локально';
-    }
-  }
-
-  function broadcastPresence() {
-    if (!mqttClient || !mqttClient.connected || state.bannedIds.includes(state.id)) return;
-    mqttClient.publish('hypearena/presence/' + state.id, JSON.stringify({ id: state.id, nick: state.nick, online: true }));
-  }
-
-  function refreshOnlineUI() {
-    const now = Date.now();
-    for (const [id, info] of onlinePeers.entries()) {
-      if (now - info.lastSeen > 15000) onlinePeers.delete(id);
-    }
-    document.getElementById('ui-real-online').textContent = Math.max(1, onlinePeers.size);
-  }
-
-  function promptAdminLogin() {
-    if (state.isAdmin) return openModal('modal-admin');
-    const pass = prompt('Введи пароль администратора:');
-    if (pass === 'Yar01') {
-      state.isAdmin = true;
-      saveState();
-      updateUI();
-      showToast('🛡️ Доступ разрешён! Возле ника появилась кнопка ADMIN');
-      openModal('modal-admin');
-    } else if (pass !== null) {
-      showToast('❌ Неверный пароль!');
-    }
-  }
-
-  function adminBanPlayer(isBan) {
-    const targetId = document.getElementById('adm-ban-id').value.trim();
-    if (!targetId) return showToast('Введи ID игрока (например: 0000002)');
-    if (isBan) {
-      if (!state.bannedIds.includes(targetId)) state.bannedIds.push(targetId);
-    } else {
-      state.bannedIds = state.bannedIds.filter(id => id !== targetId);
-    }
-    saveState();
-    document.getElementById('adm-banned-list').textContent = state.bannedIds.length ? state.bannedIds.join(', ') : 'нет';
-    if (mqttClient && mqttClient.connected) {
-      mqttClient.publish('hypearena/admin', JSON.stringify({ action: isBan ? 'ban' : 'unban', targetId }));
-    }
-    showToast(isBan ? `🔨 Игрок ID ${targetId} забанен!` : `✅ Игрок ID ${targetId} разбанен!`);
-  }
-
-  function adminModifyStat(field, sign) {
-    const targetId = document.getElementById('adm-target-id').value.trim() || state.id;
-    const inputId = field === 'coins' ? 'adm-coins-val' : (field === 'cups' ? 'adm-cups-val' : 'adm-subs-val');
-    const amount = parseInt(document.getElementById(inputId).value, 10);
-    if (!amount || amount <= 0) return showToast('Введи корректное число!');
-    const delta = amount * sign;
-    if (targetId === state.id) {
-      state[field] = Math.max(0, state[field] + delta);
-      saveState(); updateUI(); renderGloryRoad();
-      showToast(`✅ Себе (ID ${state.id}): ${sign > 0 ? '+' : ''}${delta}`);
-    } else {
-      if (mqttClient && mqttClient.connected) {
-        mqttClient.publish('hypearena/admin', JSON.stringify({ action: 'modify', targetId, field, delta }));
-      }
-      showToast(`📡 Отправлено игроку ID ${targetId}: ${sign > 0 ? '+' : ''}${delta}`);
-    }
-  }
-
-  function handleAdminCommand(cmd) {
-    if (cmd.targetId !== state.id) return;
-    if (cmd.action === 'ban') {
-      if (!state.bannedIds.includes(state.id)) state.bannedIds.push(state.id);
-      saveState();
-      alert('Ваш аккаунт (ID ' + state.id + ') заблокирован администратором!');
-    } else if (cmd.action === 'unban') {
-      state.bannedIds = state.bannedIds.filter(id => id !== state.id);
-      saveState();
-    } else if (cmd.action === 'modify') {
-      state[cmd.field] = Math.max(0, state[cmd.field] + cmd.delta);
-      saveState(); updateUI(); renderGloryRoad();
-      showToast(`🛡️ Админ изменил ваши показатели: ${cmd.delta > 0 ? '+' : ''}${cmd.delta}`);
-    }
-  }
-
-  function updateUI() {
-    ['ui-coins', 'shop-coins', 'me-coins', 'studio-coins', 'clan-coins', 'wheel-coins', 'tasks-coins'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = state.coins;
-    });
-    document.getElementById('ui-cups').textContent = state.cups;
-    document.getElementById('rank-cups').textContent = state.cups;
-    document.getElementById('home-subs').textContent = state.subs.toLocaleString('ru-RU');
-    document.getElementById('me-subs').textContent = state.subs.toLocaleString('ru-RU');
-    document.getElementById('studio-subs').textContent = state.subs.toLocaleString('ru-RU');
-    document.getElementById('me-likes').textContent = state.likes;
-    document.getElementById('studio-likes').textContent = state.likes;
-    document.getElementById('me-nick').textContent = state.nick;
-    document.getElementById('me-id-badge').textContent = 'ID: ' + state.id;
-    document.getElementById('me-id-big').textContent = state.id;
-    document.getElementById('friends-my-id').textContent = state.id;
-    document.getElementById('admin-self-id').textContent = state.id;
-    document.getElementById('me-avatar').textContent = state.avatar;
-    const admBtn = document.getElementById('admin-nick-badge');
-    if (admBtn) admBtn.classList.toggle('hidden', !state.isAdmin);
-  }
-
-  function renderGloryRoad() {
-    const box = document.getElementById('glory-road-list');
-    if (!box) return;
-    box.innerHTML = gloryMilestones.map(m => {
-      const unlocked = state.cups >= m.req;
-      const claimed = state.claimedGlory.includes(m.req);
-      return `<div class="card row-between" style="${unlocked ? 'border-color:#27AE60;' : ''}">
-        <div><div style="font-weight:900; font-size:15px;">🏆 ${m.req.toLocaleString('ru-RU')} рейтинга</div>
-        <div style="font-size:13px; color:var(--muted); margin-top:2px;">${m.reward}</div></div>
-        ${claimed ? '<span style="color:#27AE60; font-weight:800; font-size:12px;">✓ Забрано</span>'
-          : (unlocked ? `<button class="btn-green" onclick="claimGlory(${m.req}, ${m.coins})">Забрать</button>`
-          : `<span style="font-size:12px; color:var(--muted); font-weight:700;">🔒 Ещё ${m.req - state.cups}</span>`)}
-      </div>`;
-    }).join('');
-  }
-
-  function claimGlory(req, coins) {
-    if (state.claimedGlory.includes(req)) return;
-    state.claimedGlory.push(req);
-    state.coins += coins;
-    saveState(); updateUI(); renderGloryRoad();
-    showToast(`🎉 Награда за ${req} рейтинга получена! +${coins} 🪙`);
-  }
-
-  function runUniqueLoader(type, title, sub, callback) {
-    const loader = document.getElementById('loader-screen');
-    loader.className = 'loader-overlay loader-' + type;
-    const icons = { portal: '🔥', studio: '🎥', sea: '📡', land: '🗺️', cards: '🃏', goal: '⚽' };
-    document.getElementById('loader-title').textContent = title;
-    document.getElementById('loader-sub').textContent = sub;
-    const fill = document.getElementById('loader-fill');
-    const pctEl = document.getElementById('loader-percent');
-    fill.style.width = '0%'; pctEl.textContent = '0%';
-    loader.classList.remove('hidden');
-    const duration = Math.floor(Math.random() * 4000) + 1000;
-    const start = Date.now();
-    const timer = setInterval(() => {
-      const pct = Math.min(100, Math.floor(((Date.now() - start) / duration) * 100));
-      fill.style.width = pct + '%'; pctEl.textContent = pct + '%';
-      if (pct >= 100) { clearInterval(timer); loader.classList.add('hidden'); if (callback) callback(); }
-    }, 50);
-  }
-
-  let streamInterval = null, streamRemaining = 600, streamActive = false;
-  function openStudioWithLoader() {
-    runUniqueLoader('studio', 'МОЯ СТУДИЯ И КАНАЛ', 'Запуск камер и неона...', () => openModal('modal-studio'));
-  }
-
-  function renderStudioShop() {
-    const items = [
-      { key: 'light', name: 'Неоновые софиты', icon: '🌈', price: 80 },
-      { key: 'pc', name: 'ПК с 3 мониторами', icon: '🖥️', price: 150 },
-      { key: 'chair', name: 'Кибер-кресло', icon: '💺', price: 120 },
-      { key: 'pet', name: 'Кот-стример', icon: '🐱', price: 200 }
-    ];
-    document.getElementById('studio-shop-list').innerHTML = items.map(it =>
-      `<div class="row-between" style="background:#F4F8FD;padding:10px;border-radius:14px;">
-        <span><b>${it.icon} ${it.name}</b></span>
-        ${state.studioItems[it.key] ? '<span style="color:#27AE60;font-weight:800;">✓ Куплено</span>'
-          : `<button class="btn-gold" style="width:auto;padding:6px 12px;" onclick="buyStudio('${it.key}',${it.price},'${it.icon}')">🪙 ${it.price}</button>`}
-      </div>`
-    ).join('');
-  }
-
-  function buyStudio(key, price, icon) {
-    if (state.coins < price) return showToast('Не хватает монет!');
-    state.coins -= price; state.studioItems[key] = true;
-    document.getElementById('item-' + key).textContent = icon;
-    saveState(); updateUI(); renderStudioShop();
-    showToast('Комната украшена! Монеты здесь не фармятся 🔥');
-  }
-
-  function likeOwnStudio() { state.likes++; saveState(); updateUI(); showToast('❤️ Лайк добавлен!'); }
-
-  function startStream10Min() {
-    if (streamActive) return;
-    streamActive = true; streamRemaining = 600;
-    document.getElementById('stream-idle').classList.add('hidden');
-    document.getElementById('stream-active').classList.remove('hidden');
-    streamInterval = setInterval(() => {
-      streamRemaining--; updateStreamUI();
-      if (Math.random() < 0.35) spawnBoostBtn();
-      if (streamRemaining <= 0) {
-        clearInterval(streamInterval); streamActive = false;
-        document.getElementById('stream-idle').classList.remove('hidden');
-        document.getElementById('stream-active').classList.add('hidden');
-        state.subs += 350; saveState(); updateUI();
-        showToast('🎉 Стрим завершён! +350 подписчиков!');
-      }
-    }, 1000);
-  }
-
-  function spawnBoostBtn() {
-    const layer = document.getElementById('boost-layer');
-    if (layer.children.length > 1) return;
-    const isX5 = Math.random() < 0.25;
-    const btn = document.createElement('button');
-    btn.className = 'boost-btn ' + (isX5 ? 'boost-x5' : 'boost-x2');
-    btn.textContent = isX5 ? 'x5' : 'x2';
-    btn.style.top = (Math.floor(Math.random() * 80) + 55) + 'px';
-    btn.style.left = (Math.floor(Math.random() * 230) + 20) + 'px';
-    btn.onclick = () => {
-      streamRemaining = Math.max(0, streamRemaining - (isX5 ? 90 : 30));
-      document.getElementById('stream-speed-badge').textContent = isX5 ? 'x5 🔥' : 'x2 ⚡';
-      showToast(isX5 ? '🔥 Ускорение x5 (-1:30)!' : '⚡ Ускорение x2 (-30 сек)!');
-      btn.remove(); updateStreamUI();
-    };
-    layer.appendChild(btn);
-    setTimeout(() => btn.remove(), isX5 ? 2500 : 4000);
-  }
-
-  function updateStreamUI() {
-    const m = Math.floor(streamRemaining / 60), s = streamRemaining % 60;
-    document.getElementById('stream-timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-    document.getElementById('stream-progress').style.width = (((600 - streamRemaining) / 600) * 100) + '%';
-  }
-
-  function createClan() {
-    const name = document.getElementById('new-clan-name').value.trim();
-    const tag = document.getElementById('new-clan-tag').value.trim().toUpperCase();
-    if (!name || !tag) return showToast('Введи название и тег!');
-    if (state.coins < 100) return showToast('Нужно 100 монет!');
-    state.coins -= 100; state.clan = { name, tag }; saveState(); updateUI();
-    document.getElementById('clan-create-view').classList.add('hidden');
-    document.getElementById('clan-dashboard-view').classList.remove('hidden');
-    document.getElementById('my-clan-title').textContent = `${name} [${tag}]`;
-    document.getElementById('home-clan-title').textContent = `${name} [${tag}]`;
-    showToast('Клан создан за 100 монет!');
-  }
-
-  function renderShop() {
-    document.getElementById('shop-emotions').innerHTML =
-      `<div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Эмоция «67» 🔥</b><br><button class="btn-gold" style="margin-top:6px;padding:6px;" onclick="buySimple(67)">🪙 67</button></div>
-       <div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Хакер 🥷</b><br><button class="btn-primary" style="margin-top:6px;padding:6px;" onclick="buyAvatar(120,'🥷')">🪙 120</button></div>`;
-  }
-
-  function buySimple(p) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; saveState(); updateUI(); showToast('Куплено!'); }
-  function buyAvatar(p, ic) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; state.avatar = ic; saveState(); updateUI(); showToast('Образ надет!'); }
-  function spinWheel() {
-    if (!state.wheelFree && state.coins < 50) return showToast('Не хватает монет!');
-    if (!state.wheelFree) state.coins -= 50;
-    state.wheelFree = false; state.coins += 100; saveState(); updateUI();
-    document.getElementById('spin-btn').textContent = 'Крутить за 🪙 50';
-    showToast('🎡 Выпало +100 монет!');
-  }
-  function claimTask(btn, c) { state.coins += c; btn.disabled = true; btn.textContent = '✓'; saveState(); updateUI(); showToast('+' + c + ' монет!'); }
-
-  function sendChatMsg() {
-    if (state.bannedIds.includes(state.id)) return showToast('🚫 Вы забанены в чате!');
-    const inp = document.getElementById('chat-input');
-    const text = inp.value.trim();
-    if (!text) return;
-    inp.value = '';
-    if (mqttClient && mqttClient.connected) {
-      mqttClient.publish('hypearena/chat', JSON.stringify({ nick: state.nick, id: state.id, text, isAdmin: state.isAdmin }));
-    } else appendChatMessage(state.nick, state.id, text, state.isAdmin);
-  }
-
-  function appendChatMessage(nick, id, text, isAdmin) {
-    const box = document.getElementById('chat-messages');
-    const div = document.createElement('div');
-    div.style.cssText = 'background:#F1F6FC;padding:8px 10px;border-radius:12px;';
-    const badge = isAdmin ? '<span class="admin-pill-btn" style="font-size:9px;padding:1px 5px;">ADMIN</span> ' : '';
-    div.innerHTML = `${badge}<b>${nick}</b> <span style="color:#6C7F99;font-size:11px;">(${id})</span>: ${text}`;
-    box.appendChild(div); box.scrollTop = box.scrollHeight;
-  }
-
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    document.getElementById('tab-' + tab).classList.remove('hidden');
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('global-status').style.display = (tab === 'games') ? 'block' : 'none';
-  }
-
-  function switchTournSeg(m) {
-    document.getElementById('seg-tourn').classList.toggle('active', m === 'tourn');
-    document.getElementById('seg-top').classList.toggle('active', m === 'top');
-    document.getElementById('view-tourn').classList.toggle('hidden', m !== 'tourn');
-    document.getElementById('view-top').classList.toggle('hidden', m !== 'top');
-  }
-
-  function openModal(id) { document.getElementById(id).classList.add('open'); }
-  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-  function showToast(msg) {
-    const t = document.createElement('div'); t.textContent = msg;
-    Object.assign(t.style, { position:'fixed', bottom:'90px', left:'50%', transform:'translateX(-50%)', background:'#1E1D2B', color:'#fff', padding:'10px 16px', borderRadius:'14px', fontSize:'13px', fontWeight:'700', zIndex:350 });
-    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
-  }
-
-  let currentGame = '', lobbyTimer = null;
-  function launchGame(game) {
-    currentGame = game;
-    if (game === 'goalrush') {
-      runUniqueLoader('goal', 'GOALRUSH ARENA', 'Загрузка стадиона...', () => {
-        state.cups += 5; state.coins += 30; saveState(); updateUI(); renderGloryRoad();
-        window.open('https://github.io', '_blank');
-      });
-      return;
-    }
-    const map = {
-      seabattle: ['sea', 'МОРСКОЙ БОЙ', 'Запуск радара флота...'],
-      territory: ['land', 'ЗАХВАТ ТЕРРИТОРИИ', 'Сканирование карты кланов...'],
-      cards: ['cards', 'КАРТЫ 4×', 'Тасовка колоды...']
-    };
-    runUniqueLoader(map[game][0], map[game][1], map[game][2], () => {
-      document.getElementById('gp-title').textContent = map[game][1];
-      document.getElementById('gp-lobby').classList.remove('hidden');
-      document.getElementById('gp-arena').classList.add('hidden');
-      openModal('modal-gameplay');
-      let sec = 5; clearInterval(lobbyTimer);
-      lobbyTimer = setInterval(() => {
-        sec--;
-        document.getElementById('gp-lobby-timer').textContent = `Старт через ${sec} с • кого не найдём — сыграют боты`;
-        if (sec <= 0) forceStartMatch();
-      }, 1000);
-    });
-  }
-
-  function exitGame() {
-    clearInterval(lobbyTimer);
-    closeModal('modal-gameplay');
-  }
-<script>
-  const defaultState = {
-    id: '0000001',
-    nick: 'Игрок',
-    isAdmin: false,
-    coins: 250,
-    cups: 0,
-    subs: 0,
-    likes: 0,
-    claimedGlory: [],
-    bannedIds: [],
-    clan: null,
-    avatar: '🧑‍💻',
-    studioItems: { light: false, pc: false, chair: false, pet: false },
-    wheelFree: true
-  };
-
-  let state = JSON.parse(localStorage.getItem('hype_arena_state')) || defaultState;
-  function saveState() { localStorage.setItem('hype_arena_state', JSON.stringify(state)); }
-
-  const gloryMilestones = [
-    { req: 5, reward: '🪙 +30 монет', coins: 30 },
-    { req: 25, reward: '🪙 +50 монет', coins: 50 },
-    { req: 50, reward: '😎 Эмоция «Огонь» +75 🪙', coins: 75 }
-  ];
-  for (let r = 100; r <= 1000; r += 100) {
-    gloryMilestones.push({
-      req: r,
-      reward: r === 500 ? '💚 Лига Изумруд +250 🪙' : (r === 1000 ? '💎 Лига Платина +400 🪙' : '🪙 +' + (100 + r / 5) + ' монет'),
-      coins: r === 500 ? 250 : (r === 1000 ? 400 : Math.floor(100 + r / 5))
-    });
-  }
-  for (let r = 1500; r <= 100000; r += 500) {
-    const isSpecial = r % 5000 === 0;
-    gloryMilestones.push({
-      req: r,
-      reward: isSpecial ? '👑 Элитный рубеж +1 500 🪙' : '🪙 +' + (300 + Math.floor(r / 100)) + ' монет',
-      coins: isSpecial ? 1500 : 300 + Math.floor(r / 100)
-    });
-  }
-
-  let mqttClient = null;
-  const onlinePeers = new Map();
-
-  window.addEventListener('DOMContentLoaded', () => {
-    if (localStorage.getItem('hype_arena_registered')) {
-      const auth = document.getElementById('auth-screen');
-      if (auth) auth.style.display = 'none';
-      bootApp();
-    }
+  [s.gkTop, s.gkBot].forEach(gk => {
+    if (Math.hypot(b.x - gk.x, b.y - gk.y) < 22) { b.vy *= -0.9; b.vx += (Math.random() - 0.5) * 4; }
   });
 
-  function registerPlayer() {
-    const inp = document.getElementById('auth-nick-input');
-    const val = inp ? inp.value.trim() : '';
-    if (!val) return alert('Введи свой никнейм!');
-    state.nick = val;
-    if (!localStorage.getItem('hype_arena_registered')) {
-      state.id = '0000001';
-      localStorage.setItem('hype_arena_registered', '1');
-    }
-    saveState();
-    const auth = document.getElementById('auth-screen');
-    if (auth) {
-      auth.classList.remove('open');
-      auth.style.display = 'none';
-    }
-    bootApp();
+  b.x += b.vx; b.y += b.vy;
+  b.vx *= 0.96; b.vy *= 0.96;
+
+  if (!s.isReplay && b.x > gLeft && b.x < gRight) {
+    if (b.y <= 78) { triggerGoal(true); return; }
+    if (b.y >= H - 40) { triggerGoal(false); return; }
   }
 
-  function bootApp() {
-    renderGloryRoad();
-    renderStudioShop();
-    renderShop();
-    updateUI();
-    runUniqueLoader('portal', 'ХАЙП АРЕНА', 'Подключаем реальных игроков по MQTT...', () => connectMQTT());
-  }
+  if (b.x < 18) { b.x = 18; b.vx *= -0.85; }
+  if (b.x > W - 18) { b.x = W - 18; b.vx *= -0.85; }
+  if (b.y < 78) { b.y = 78; b.vy *= -0.85; }
+  if (b.y > H - 40) { b.y = H - 40; b.vy *= -0.85; }
+}
+function triggerGoal(isBlueGoal) {
+  const s = grState;
+  if (isBlueGoal) s.scoreBlue++; else s.scoreRed++;
+  document.getElementById('gr-score-blue').innerText = s.scoreBlue;
+  document.getElementById('gr-score-red').innerText = s.scoreRed;
+  s.isReplay = true;
+  document.getElementById('gr-replay-banner').style.display = 'block';
+  if (grReplayTimer) clearTimeout(grReplayTimer);
+  grReplayTimer = setTimeout(skipGoalReplay, 2400);
+}
 
-  function connectMQTT() {
-    if (typeof mqtt === 'undefined') {
-      const s = document.createElement('script');
-      s.src = 'https://unpkg.com';
-      s.onload = () => connectMQTT();
-      document.head.appendChild(s);
-      return;
-    }
-    const clientId = 'hype_' + state.id + '_' + Math.floor(Math.random() * 10000);
-    try {
-      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-        clientId,
-        will: {
-          topic: 'hypearena/presence/' + state.id,
-          payload: JSON.stringify({ id: state.id, online: false }),
-          qos: 0,
-          retain: false
-        }
-      });
-      mqttClient.on('connect', () => {
-        document.getElementById('mqtt-status-text').textContent = 'MQTT: в сети';
-        mqttClient.subscribe('hypearena/presence/+');
-        mqttClient.subscribe('hypearena/chat');
-        mqttClient.subscribe('hypearena/admin');
-        broadcastPresence();
-        setInterval(broadcastPresence, 5000);
-      });
-      mqttClient.on('message', (topic, message) => {
-        const data = JSON.parse(message.toString());
-        if (topic.startsWith('hypearena/presence/')) {
-          if (data.online) onlinePeers.set(data.id, { nick: data.nick, lastSeen: Date.now() });
-          else onlinePeers.delete(data.id);
-          refreshOnlineUI();
-        } else if (topic === 'hypearena/chat') {
-          appendChatMessage(data.nick, data.id, data.text, data.isAdmin);
-        } else if (topic === 'hypearena/admin') {
-          handleAdminCommand(data);
-        }
-      });
-    } catch (e) {
-      document.getElementById('mqtt-status-text').textContent = 'MQTT: локально';
+function skipGoalReplay() {
+  if (grReplayTimer) { clearTimeout(grReplayTimer); grReplayTimer = null; }
+  document.getElementById('gr-replay-banner').style.display = 'none';
+  if (!grState) return;
+  if (grState.scoreBlue >= 3) { endGoalRush(true); return; }
+  if (grState.scoreRed >= 3) { endGoalRush(false); return; }
+  const W = grState.W, H = grState.H;
+  grState.isReplay = false;
+  grState.p1.x = W / 2; grState.p1.y = H * 0.65;
+  grState.p2.x = W / 2; grState.p2.y = H * 0.35;
+  grState.ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 9 };
+}
+
+function drawGoalRush() {
+  const canvas = document.getElementById('gr-canvas');
+  const ctx = canvas.getContext('2d'), s = grState, W = s.W, H = s.H;
+  ctx.clearRect(0, 0, W, H);
+
+  const stripes = 10, sh = (H - 70) / stripes;
+  for (let i = 0; i < stripes; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#22C55E' : '#16A34A';
+    ctx.fillRect(0, 70 + i * sh, W, sh);
+  }
+  ctx.fillStyle = '#1E3A8A'; ctx.fillRect(0, 0, W, 56);
+  const fanColors = ['#FACC15', '#60A5FA', '#F87171', '#FFFFFF', '#FB923C'];
+  for (let fx = 6; fx < W - 6; fx += 12) {
+    for (let fy = 8; fy < 50; fy += 11) {
+      ctx.fillStyle = fanColors[(fx + fy) % fanColors.length];
+      ctx.fillRect(fx, fy, 8, 8);
     }
   }
+  ctx.fillStyle = '#EF4444'; ctx.fillRect(0, 56, W, 16);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ХАЙП АРЕНА • GOALRUSH • ВПЕРЁД!', W / 2, 68);
 
-  function broadcastPresence() {
-    if (!mqttClient || !mqttClient.connected || state.bannedIds.includes(state.id)) return;
-    mqttClient.publish('hypearena/presence/' + state.id, JSON.stringify({ id: state.id, nick: state.nick, online: true }));
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(14, 74, W - 28, H - 110);
+  ctx.beginPath(); ctx.moveTo(14, H / 2 + 18); ctx.lineTo(W - 14, H / 2 + 18); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W / 2, H / 2 + 18, 46, 0, Math.PI * 2); ctx.stroke();
+
+  const gw = 110, gx = (W - gw) / 2;
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(gx, 58, gw, 16);
+  ctx.fillRect(gx, H - 36, gw, 16);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+  ctx.strokeRect(gx, 58, gw, 16);
+  ctx.strokeRect(gx, H - 36, gw, 16);
+
+  drawChibiPlayer(ctx, s.gkTop.x, s.gkTop.y, '#10B981', '');
+  drawChibiPlayer(ctx, s.gkBot.x, s.gkBot.y, '#F59E0B', '');
+  drawChibiPlayer(ctx, s.p2.x, s.p2.y, '#F97316', s.oppName);
+  drawChibiPlayer(ctx, s.p1.x, s.p1.y, '#3B82F6', 'Ты');
+
+  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(s.ball.x, s.ball.y, s.ball.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 2; ctx.stroke();
+
+  if (s.isReplay) {
+    ctx.fillStyle = 'rgba(15,23,42,0.45)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FACC15'; ctx.font = '900 36px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('⚽ ГОЛ!', W / 2, H / 2);
   }
+}
 
-  function refreshOnlineUI() {
-    const now = Date.now();
-    for (const [id, info] of onlinePeers.entries()) {
-      if (now - info.lastSeen > 15000) onlinePeers.delete(id);
+function drawChibiPlayer(ctx, x, y, ringColor, label) {
+  ctx.strokeStyle = ringColor; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y + 10, 15, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = ringColor; ctx.fillRect(x - 9, y - 4, 18, 14);
+  ctx.fillStyle = '#FDE68A'; ctx.fillRect(x - 8, y - 16, 16, 12);
+  ctx.fillStyle = '#1E293B'; ctx.fillRect(x - 8, y - 18, 16, 5);
+  if (label) {
+    ctx.fillStyle = 'rgba(15,23,42,0.8)';
+    ctx.fillRect(x - 24, y - 34, 48, 14);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(label, x, y - 24);
+  }
+}
+
+function endGoalRush(won) { cleanupGoalRush(); closeSubScreen('goalrush-view'); finishGameMatch(won); }
+function exitGoalRush() { cleanupGoalRush(); closeSubScreen('goalrush-view'); }
+function cleanupGoalRush() {
+  if (grLoopId) { cancelAnimationFrame(grLoopId); grLoopId = null; }
+  if (grTimeTick) { clearInterval(grTimeTick); grTimeTick = null; }
+  if (grReplayTimer) { clearTimeout(grReplayTimer); grReplayTimer = null; }
+  grState = null;
+}
+
+/* МИНИ-ИГРЫ: МОРСКОЙ БОЙ, ЗАХВАТ ЗЕМЛИ, КАРТЫ 4Х */
+let mgState = null;
+
+function startMiniGame(type) {
+  openSubScreen('minigame-view');
+  if (type === 'battleship') initBattleship();
+  else if (type === 'territory') initTerritory();
+  else if (type === 'cards') initCards4();
+}
+
+function exitMiniGame() {
+  mgState = null;
+  closeSubScreen('minigame-view');
+}
+
+/* 1. МОРСКОЙ БОЙ (6x6, 5 КОРАБЛЕЙ) */
+function initBattleship() {
+  document.getElementById('mg-title').innerText = '🚢 МОРСКОЙ БОЙ';
+  document.getElementById('mg-status').innerText = 'Потопи 5 кораблей врага';
+  const enemyShips = new Set();
+  while (enemyShips.size < 5) enemyShips.add(Math.floor(Math.random() * 36));
+  const myShips = new Set();
+  while (myShips.size < 5) myShips.add(Math.floor(Math.random() * 36));
+  mgState = { enemyShips, myShips, enemyShots: new Set(), myShots: new Set(), enemyHits: 0, myHits: 0 };
+  renderBattleship();
+}
+
+function renderBattleship() {
+  const s = mgState;
+  let gridHtml = '<div class="card"><div class="card-title"><span>🎯 Поле соперника (5 кораблей)</span><span>Подбито: ' + s.myHits + '/5</span></div><div class="board-grid" style="grid-template-columns:repeat(6,1fr);">';
+  for (let i = 0; i < 36; i++) {
+    let txt = '🌊', bg = '#E0F2FE';
+    if (s.myShots.has(i)) {
+      if (s.enemyShips.has(i)) { txt = '💥'; bg = '#FCA5A5'; }
+      else { txt = '•'; bg = '#CBD5E1'; }
     }
-    document.getElementById('ui-real-online').textContent = Math.max(1, onlinePeers.size);
+    gridHtml += '<button class="cell-btn" style="background:' + bg + ';" onclick="shootBattleship(' + i + ')">' + txt + '</button>';
+  }
+  gridHtml += '</div></div><div class="card"><div class="card-title"><span>🛡️ Твой флот</span><span>Целых: ' + (5 - s.enemyHits) + '/5</span></div><div style="font-size:12px;color:var(--text-muted);">Нажимай на клетки верхнего поля, чтобы атаковать флот противника!</div></div>';
+  document.getElementById('mg-body').innerHTML = gridHtml;
+}
+
+function shootBattleship(idx) {
+  const s = mgState;
+  if (!s || s.myShots.has(idx)) return;
+  s.myShots.add(idx);
+  if (s.enemyShips.has(idx)) s.myHits++;
+  if (s.myHits >= 5) { renderBattleship(); setTimeout(() => { exitMiniGame(); finishGameMatch(true); }, 350); return; }
+
+  let botShot;
+  do { botShot = Math.floor(Math.random() * 36); } while (s.enemyShots.has(botShot));
+  s.enemyShots.add(botShot);
+  if (s.myShips.has(botShot)) s.enemyHits++;
+  renderBattleship();
+  if (s.enemyHits >= 5) { setTimeout(() => { exitMiniGame(); finishGameMatch(false); }, 350); }
+}
+
+/* 2. ЗАХВАТ ЗЕМЛИ (5x5 СЕКТОРОВ, 12 ХОДОВ) */
+function initTerritory() {
+  document.getElementById('mg-title').innerText = '🗺️ ЗАХВАТ ЗЕМЛИ';
+  document.getElementById('mg-status').innerText = 'Битва кланов';
+  const cells = Array(25).fill(0);
+  cells[0] = 1; cells[24] = 2;
+  mgState = { cells, turnsLeft: 12 };
+  renderTerritory();
+}
+
+function renderTerritory() {
+  const s = mgState;
+  const blueCnt = s.cells.filter(c => c === 1).length;
+  const redCnt = s.cells.filter(c => c === 2).length;
+  let html = '<div class="card"><div class="card-title"><span>🔵 Ты: ' + blueCnt + ' • 🔴 Враг: ' + redCnt + '</span><span>Ходов: ' + s.turnsLeft + '</span></div><div class="board-grid" style="grid-template-columns:repeat(5,1fr);">';
+  for (let i = 0; i < 25; i++) {
+    const c = s.cells[i];
+    const bg = c === 1 ? '#3B82F6' : (c === 2 ? '#EF4444' : '#E2E8F0');
+    const ic = c === 1 ? '🔵' : (c === 2 ? '🔴' : '');
+    html += '<button class="cell-btn" style="background:' + bg + ';color:#fff;" onclick="claimSector(' + i + ')">' + ic + '</button>';
+  }
+  html += '</div><div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px;">Захватывай свободные или вражеские сектора карты!</div></div>';
+  document.getElementById('mg-body').innerHTML = html;
+}
+
+function claimSector(idx) {
+  const s = mgState;
+  if (!s || s.cells[idx] === 1 || s.turnsLeft <= 0) return;
+  s.cells[idx] = 1;
+  s.turnsLeft--;
+  const targets = s.cells.map((v, i) => v !== 2 ? i : -1).filter(i => i !== -1);
+  if (targets.length) s.cells[targets[Math.floor(Math.random() * targets.length)]] = 2;
+  renderTerritory();
+  if (s.turnsLeft <= 0) {
+    const blueCnt = s.cells.filter(c => c === 1).length;
+    const redCnt = s.cells.filter(c => c === 2).length;
+    setTimeout(() => { exitMiniGame(); finishGameMatch(blueCnt >= redCnt); }, 400);
+  }
+}
+/* 3. КАРТЫ 4Х (СТОЛ НА 4 ИГРОКОВ + ЭМОЦИИ) */
+function initCards4() {
+  document.getElementById('mg-title').innerText = '🃏 КАРТЫ 4×';
+  document.getElementById('mg-status').innerText = 'Стол на 4 игроков';
+  const deck = [6, 7, 8, 9, 10, 11, 12, 13, 14].sort(() => Math.random() - 0.5);
+  mgState = {
+    hand: deck.slice(0, 5),
+    scores:,
+    round: 1,
+    emote: ''
+  };
+  renderCards4();
+}
+
+function cardLabel(v) {
+  const names = { 11: 'В', 12: 'Д', 13: 'К', 14: 'Т' };
+  const suits = ['♠️', '♥️', '♦️', '♣️'];
+  return (names[v] || v) + suits[v % 4];
+}
+
+function renderCards4() {
+  const s = mgState;
+  const handHtml = s.hand.map((c, idx) =>
+    '<button onclick="playCard4(' + idx + ')" style="padding:14px 10px;border-radius:14px;border:2px solid #059669;background:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:var(--shadow);">' + cardLabel(c) + '</button>'
+  ).join('');
+  document.getElementById('mg-body').innerHTML =
+    '<div class="card" style="background:linear-gradient(135deg,#065F46,#047857);color:#fff;text-align:center;">' +
+      '<div style="font-size:12px;opacity:0.85;margin-bottom:6px;">Раунд ' + s.round + ' из 5 • Счёт стола</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:13px;font-weight:800;">' +
+        '<div style="background:rgba(255,255,255,0.15);padding:8px;border-radius:10px;">👤 Ты: ' + s.scores[0] + ' ' + s.emote + '</div>' +
+        '<div style="background:rgba(255,255,255,0.15);padding:8px;border-radius:10px;">🤖 Серёга: ' + s.scores[1] + '</div>' +
+        '<div style="background:rgba(255,255,255,0.15);padding:8px;border-radius:10px;">🤖 Макс: ' + s.scores[2] + '</div>' +
+        '<div style="background:rgba(255,255,255,0.15);padding:8px;border-radius:10px;">🤖 Алиса: ' + s.scores[3] + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card"><div class="card-title"><span>Твои карты (нажми, чтобы походить)</span></div>' +
+      '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0;">' + handHtml + '</div>' +
+      '<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;">' +
+        ['🔥', '😎', '67', '😂'].map(em => '<button class="btn-sm" style="background:#F1F5F9;color:#1E293B;" onclick="mgState.emote=\'' + em + '\';renderCards4()">' + em + '</button>').join('') +
+      '</div>' +
+    '</div>';
+}
+
+function playCard4(idx) {
+  const s = mgState;
+  if (!s) return;
+  const myCard = s.hand.splice(idx, 1)[0];
+  const b1 = Math.floor(Math.random() * 9) + 6;
+  const b2 = Math.floor(Math.random() * 9) + 6;
+  const b3 = Math.floor(Math.random() * 9) + 6;
+  const maxVal = Math.max(myCard, b1, b2, b3);
+  if (myCard === maxVal) s.scores[0] += 2;
+  else if (b1 === maxVal) s.scores[1] += 2;
+  else if (b2 === maxVal) s.scores[2] += 2;
+  else s.scores[3] += 2;
+
+  s.round++;
+  if (s.hand.length === 0) {
+    const won = s.scores[0] >= Math.max(s.scores[1], s.scores[2], s.scores[3]);
+    setTimeout(() => { exitMiniGame(); finishGameMatch(won); }, 300);
+  } else {
+    renderCards4();
+  }
+}
+
+/* ОБЩИЙ ЧАТ (MQTT LIVE) */
+function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text || !user) return;
+  const msg = { id: user.id, nick: user.nick, text, isAdmin: user.isAdmin, ts: Date.now() };
+  if (mqttClient && mqttClient.connected) {
+    mqttClient.publish(TOPIC_PREFIX + 'chat', JSON.stringify(msg));
+  } else {
+    appendChatMsg(msg);
+  }
+  inp.value = '';
+}
+
+function appendChatMsg(msg) {
+  const box = document.getElementById('chat-messages');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  const badge = msg.isAdmin ? '<span class="chat-badge-admin">ADMIN</span>' : '';
+  div.innerHTML = badge + '<strong>' + escapeHtml(msg.nick) + ':</strong> ' + escapeHtml(msg.text);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* МАГАЗИН И КОЛЕСО ФОРТУНЫ */
+const SHOP_ITEMS = [
+  { id: '67', icon: '6️⃣7️⃣', name: 'Эмоция «67»', price: 50, type: 'emote' },
+  { id: 'cyber', icon: '🤖', name: 'Образ Киборг', price: 80, type: 'avatar' },
+  { id: 'king', icon: '🤴', name: 'Образ Король', price: 150, type: 'avatar' },
+  { id: 'fire', icon: '🔥', name: 'Эмоция Огонь', price: 40, type: 'emote' }
+];
+
+function renderShop() {
+  document.getElementById('shop-coins').innerText = user.coins;
+  document.getElementById('shop-list').innerHTML = SHOP_ITEMS.map(it => {
+    const owned = user.shopOwned.includes(it.icon);
+    return '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px;text-align:center;">' +
+      '<div style="font-size:32px;margin-bottom:4px;">' + it.icon + '</div>' +
+      '<div style="font-size:13px;font-weight:800;margin-bottom:8px;">' + it.name + '</div>' +
+      '<button class="btn-sm ' + (owned ? 'btn-green' : 'btn-gold') + '" style="width:100%;" onclick="buyShopItem(\'' + it.icon + '\',' + it.price + ',\'' + it.type + '\')">' +
+        (owned ? 'Выбрать' : '🪙 ' + it.price) +
+      '</button></div>';
+  }).join('');
+}
+
+function buyShopItem(icon, price, type) {
+  if (user.shopOwned.includes(icon)) {
+    if (type === 'avatar') { user.avatar = icon; saveUser(); }
+    else { document.getElementById('chat-input').value += ' ' + icon; switchTab('chats'); }
+    return;
+  }
+  if (user.coins < price) { alert('Недостаточно монет!'); return; }
+  user.coins -= price;
+  user.shopOwned.push(icon);
+  if (type === 'avatar') user.avatar = icon;
+  saveUser();
+  renderShop();
+}
+
+function spinWheel() {
+  const isFree = (Date.now() - user.lastWheel) > 86400000;
+  if (!isFree && user.coins < 50) { alert('Нужно 50 монет для вращения!'); return; }
+  if (!isFree) user.coins -= 50;
+  user.lastWheel = Date.now();
+  const prizes =;
+  const win = prizes[Math.floor(Math.random() * prizes.length)];
+  user.coins += win;
+  document.getElementById('wheel-result').innerText = 'Выпало: +' + win + ' 🪙!';
+  saveUser();
+  updateWheelBtn();
+}
+
+function updateWheelBtn() {
+  const isFree = (Date.now() - user.lastWheel) > 86400000;
+  const btn = document.getElementById('btn-spin-wheel');
+  if (btn) btn.innerText = isFree ? 'Крутить бесплатно!' : 'Крутить за 🪙 50';
+}
+/* ЗАДАНИЯ, ПУТЬ К СЛАВЕ, КЛАНЫ И ДРУЗЬЯ */
+const QUESTS = [
+  { id: 'login', title: '🏆 Вход в ХАЙП АРЕНУ', reward: 25, check: () => true },
+  { id: 'cup5', title: '⚽ Выиграть 1 матч (5 кубков)', reward: 30, check: () => user.cups >= 5 },
+  { id: 'subs10', title: '🎥 Набрать 10 подписчиков', reward: 40, check: () => user.subs >= 10 }
+];
+
+function renderQuests() {
+  document.getElementById('quests-list').innerHTML = QUESTS.map(q => {
+    const claimed = !!user.questsDone[q.id];
+    const ready = q.check();
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#F8FAFC;border-radius:12px;margin-bottom:8px;">' +
+      '<div><div style="font-weight:800;font-size:13px;">' + q.title + '</div><div style="font-size:12px;color:var(--gold);font-weight:800;">+' + q.reward + ' 🪙</div></div>' +
+      '<button class="btn-sm ' + (claimed ? '' : (ready ? 'btn-green' : '')) + '" style="' + (claimed || !ready ? 'background:#CBD5E1;' : '') + '" onclick="claimQuest(\'' + q.id + '\',' + q.reward + ')">' + (claimed ? 'Готово!' : (ready ? 'Забрать' : 'В процессе')) + '</button></div>';
+  }).join('');
+}
+
+function claimQuest(id, reward) {
+  const q = QUESTS.find(x => x.id === id);
+  if (!q || user.questsDone[id] || !q.check()) return;
+  user.questsDone[id] = true;
+  user.coins += reward;
+  saveUser();
+  renderQuests();
+}
+
+function renderGloryRoad() {
+  document.getElementById('glory-cups').innerText = user.cups;
+  const milestones =;
+  for (let m = 1500; m <= 100000; m += 500) milestones.push(m);
+  document.getElementById('glory-list').innerHTML = milestones.slice(0, 40).map(m => {
+    const done = user.cups >= m;
+    return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-left:5px solid ' + (done ? 'var(--green)' : '#CBD5E1') + ';">' +
+      '<div><strong>🏆 ' + m + ' кубков</strong><div style="font-size:12px;color:var(--text-muted);">Награда: +50 🪙</div></div>' +
+      '<span style="font-weight:900;color:' + (done ? 'var(--green)' : 'var(--text-muted)') + ';">' + (done ? 'Открыто ✅' : '🔒') + '</span></div>';
+  }).join('');
+}
+
+function renderClanView() {
+  const box = document.getElementById('clan-content');
+  if (!user.clan) {
+    box.innerHTML = '<div class="card"><div class="card-title">Создать клан (100 🪙)</div>' +
+      '<label class="light-label">Название клана</label><input type="text" id="clan-name-inp" class="light-input" maxlength="18">' +
+      '<label class="light-label">Тег клана (3–4 буквы)</label><input type="text" id="clan-tag-inp" class="light-input" maxlength="4">' +
+      '<button class="btn-sm btn-gold" style="width:100%;" onclick="createClan()">Создать клан за 🪙 100</button></div>';
+  } else {
+    box.innerHTML = '<div class="card" style="text-align:center;"><div style="font-size:44px;">🛡️</div>' +
+      '<div style="font-size:20px;font-weight:900;">[' + escapeHtml(user.clan.tag) + '] ' + escapeHtml(user.clan.name) + '</div>' +
+      '<div style="font-size:13px;color:var(--text-muted);margin:6px 0 14px;">Уровень 1 • Лига сквадов • Участников: 1</div>' +
+      '<button class="btn-sm btn-red" onclick="user.clan=null;saveUser();renderClanView()">Покинуть клан</button></div>';
+  }
+}
+
+function createClan() {
+  const name = document.getElementById('clan-name-inp').value.trim();
+  const tag = document.getElementById('clan-tag-inp').value.trim().toUpperCase();
+  if (name.length < 2 || tag.length < 2) { alert('Заполни название и тег!'); return; }
+  if (user.coins < 100) { alert('Нужно 100 монет для создания клана!'); return; }
+  user.coins -= 100;
+  user.clan = { name, tag };
+  saveUser();
+  renderClanView();
+}
+
+function addFriendById() {
+  const fid = document.getElementById('friend-add-id').value.trim().padStart(7, '0');
+  if (!fid || fid === user.id) return;
+  if (!user.friends.includes(fid)) user.friends.push(fid);
+  document.getElementById('friend-add-id').value = '';
+  saveUser();
+  closeModal('modal-friends');
+}
+
+/* НАВИГАЦИЯ И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'shop') renderShop();
+  if (tab === 'tournaments') buildTournamentHub();
+}
+
+function openModal(id) {
+  document.getElementById(id).style.display = 'flex';
+  if (id === 'modal-wheel') updateWheelBtn();
+  if (id === 'modal-quests') renderQuests();
+  if (id === 'modal-friends') document.getElementById('modal-my-id').innerText = user.id;
+}
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function openSubScreen(id) {
+  document.getElementById(id).style.display = 'flex';
+  if (id === 'glory-view') renderGloryRoad();
+  if (id === 'clan-view') renderClanView();
+}
+function closeSubScreen(id) { document.getElementById(id).style.display = 'none'; }
+
+function renderAllUI() {
+  if (!user) return;
+  document.getElementById('ui-cups').innerText = user.cups;
+  document.getElementById('ui-coins').innerText = user.coins;
+  document.getElementById('ui-banner-subs').innerText = user.subs;
+  document.getElementById('prof-nick').innerText = user.nick;
+  document.getElementById('prof-id').innerText = user.id;
+  document.getElementById('prof-subs').innerText = user.subs;
+  document.getElementById('prof-likes').innerText = user.likes;
+  document.getElementById('prof-avatar').innerText = user.avatar || '🧑‍💻';
+  document.getElementById('studio-coins').innerText = user.coins;
+  document.getElementById('studio-subs').innerText = user.subs;
+  document.getElementById('studio-likes').innerText = user.likes;
+  document.getElementById('studio-stage').innerText = user.items.join(' ');
+  document.getElementById('header-admin-badge').style.display = user.isAdmin ? 'inline-block' : 'none';
+
+  if (user.clan) {
+    document.getElementById('ui-clan-banner-title').innerText = '[' + user.clan.tag + '] ' + user.clan.name;
+    document.getElementById('ui-clan-banner-sub').innerText = 'Уровень 1 • Лига сквадов';
+  } else {
+    document.getElementById('ui-clan-banner-title').innerText = 'Кланы (Сквады)';
+    document.getElementById('ui-clan-banner-sub').innerText = 'Создай свой клан за 100 монет';
   }
 
-  function promptAdminLogin() {
-    if (state.isAdmin) return openModal('modal-admin');
-    const pass = prompt('Введи пароль администратора:');
-    if (pass === 'Yar01') {
-      state.isAdmin = true;
-      saveState();
-      updateUI();
-      showToast('🛡️ Доступ разрешён! Возле ника появилась кнопка ADMIN');
-      openModal('modal-admin');
-    } else if (pass !== null) {
-      showToast('❌ Неверный пароль!');
-    }
-  }
+  const fRow = document.getElementById('ui-friends-row');
+  fRow.innerHTML = user.friends.map(fid =>
+    '<div class="friend-item"><div class="friend-ava">😎</div><div class="friend-name">' + fid + '</div></div>'
+  ).join('') + '<div class="friend-item" onclick="openModal(\'modal-friends\')"><div class="friend-ava friend-add">+</div><div class="friend-name">Позвать</div></div>';
+}
 
-  function adminBanPlayer(isBan) {
-    const targetId = document.getElementById('adm-ban-id').value.trim();
-    if (!targetId) return showToast('Введи ID игрока (например: 0000002)');
-    if (isBan) {
-      if (!state.bannedIds.includes(targetId)) state.bannedIds.push(targetId);
-    } else {
-      state.bannedIds = state.bannedIds.filter(id => id !== targetId);
-    }
-    saveState();
-    document.getElementById('adm-banned-list').textContent = state.bannedIds.length ? state.bannedIds.join(', ') : 'нет';
-    if (mqttClient && mqttClient.connected) {
-      mqttClient.publish('hypearena/admin', JSON.stringify({ action: isBan ? 'ban' : 'unban', targetId }));
-    }
-    showToast(isBan ? '🔨 Игрок ID ' + targetId + ' забанен!' : '✅ Игрок ID ' + targetId + ' разбанен!');
-  }
-
-  function adminModifyStat(field, sign) {
-    const targetId = document.getElementById('adm-target-id').value.trim() || state.id;
-    const inputId = field === 'coins' ? 'adm-coins-val' : (field === 'cups' ? 'adm-cups-val' : 'adm-subs-val');
-    const amount = parseInt(document.getElementById(inputId).value, 10);
-    if (!amount || amount <= 0) return showToast('Введи корректное число!');
-    const delta = amount * sign;
-    if (targetId === state.id) {
-      state[field] = Math.max(0, state[field] + delta);
-      saveState(); updateUI(); renderGloryRoad();
-      showToast('✅ Себе (ID ' + state.id + '): ' + (sign > 0 ? '+' : '') + delta);
-    } else {
-      if (mqttClient && mqttClient.connected) {
-        mqttClient.publish('hypearena/admin', JSON.stringify({ action: 'modify', targetId, field, delta }));
-      }
-      showToast('📡 Отправлено игроку ID ' + targetId + ': ' + (sign > 0 ? '+' : '') + delta);
-    }
-  }
-
-  function handleAdminCommand(cmd) {
-    if (cmd.targetId !== state.id) return;
-    if (cmd.action === 'ban') {
-      if (!state.bannedIds.includes(state.id)) state.bannedIds.push(state.id);
-      saveState();
-      alert('Ваш аккаунт (ID ' + state.id + ') заблокирован администратором!');
-    } else if (cmd.action === 'unban') {
-      state.bannedIds = state.bannedIds.filter(id => id !== state.id);
-      saveState();
-    } else if (cmd.action === 'modify') {
-      state[cmd.field] = Math.max(0, state[cmd.field] + cmd.delta);
-      saveState(); updateUI(); renderGloryRoad();
-      showToast('🛡️ Админ изменил ваши показатели: ' + (cmd.delta > 0 ? '+' : '') + cmd.delta);
-    }
-  }
-
-  function updateUI() {
-    ['ui-coins', 'shop-coins', 'me-coins', 'studio-coins', 'clan-coins', 'wheel-coins', 'tasks-coins'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = state.coins;
-    });
-    document.getElementById('ui-cups').textContent = state.cups;
-    document.getElementById('rank-cups').textContent = state.cups;
-    document.getElementById('home-subs').textContent = state.subs.toLocaleString('ru-RU');
-    document.getElementById('me-subs').textContent = state.subs.toLocaleString('ru-RU');
-    document.getElementById('studio-subs').textContent = state.subs.toLocaleString('ru-RU');
-    document.getElementById('me-likes').textContent = state.likes;
-    document.getElementById('studio-likes').textContent = state.likes;
-    document.getElementById('me-nick').textContent = state.nick;
-    document.getElementById('me-id-badge').textContent = 'ID: ' + state.id;
-    document.getElementById('me-id-big').textContent = state.id;
-    document.getElementById('friends-my-id').textContent = state.id;
-    document.getElementById('admin-self-id').textContent = state.id;
-    document.getElementById('me-avatar').textContent = state.avatar;
-    const admBtn = document.getElementById('admin-nick-badge');
-    if (admBtn) admBtn.classList.toggle('hidden', !state.isAdmin);
-  }
-  function renderGloryRoad() {
-    const box = document.getElementById('glory-road-list');
-    if (!box) return;
-    box.innerHTML = gloryMilestones.map(m => {
-      const unlocked = state.cups >= m.req;
-      const claimed = state.claimedGlory.includes(m.req);
-      return '<div class="card row-between" style="' + (unlocked ? 'border-color:#27AE60;' : '') + '">' +
-        '<div><div style="font-weight:900;font-size:15px;">🏆 ' + m.req.toLocaleString('ru-RU') + ' рейтинга</div>' +
-        '<div style="font-size:13px;color:var(--muted);margin-top:2px;">' + m.reward + '</div></div>' +
-        (claimed ? '<span style="color:#27AE60;font-weight:800;font-size:12px;">✓ Забрано</span>'
-          : (unlocked ? '<button class="btn-green" onclick="claimGlory(' + m.req + ',' + m.coins + ')">Забрать</button>'
-          : '<span style="font-size:12px;color:var(--muted);font-weight:700;">🔒 Ещё ' + (m.req - state.cups) + '</span>')) +
-      '</div>';
-    }).join('');
-  }
-
-  function claimGlory(req, coins) {
-    if (state.claimedGlory.includes(req)) return;
-    state.claimedGlory.push(req);
-    state.coins += coins;
-    saveState(); updateUI(); renderGloryRoad();
-    showToast('🎉 Награда за ' + req + ' рейтинга получена! +' + coins + ' 🪙');
-  }
-
-  function runUniqueLoader(type, title, sub, callback) {
-    const loader = document.getElementById('loader-screen');
-    loader.className = 'loader-overlay loader-' + type;
-    const icons = { portal: '🔥', studio: '🎥', sea: '📡', land: '🗺️', cards: '🃏', goal: '⚽' };
-    document.getElementById('loader-icon').textContent = icons[type] || '🔥';
-    document.getElementById('loader-title').textContent = title;
-    document.getElementById('loader-sub').textContent = sub;
-    const fill = document.getElementById('loader-fill');
-    const pctEl = document.getElementById('loader-percent');
-    fill.style.width = '0%'; pctEl.textContent = '0%';
-    loader.classList.remove('hidden');
-    const duration = Math.floor(Math.random() * 4000) + 1000;
-    const start = Date.now();
-    const timer = setInterval(() => {
-      const pct = Math.min(100, Math.floor(((Date.now() - start) / duration) * 100));
-      fill.style.width = pct + '%'; pctEl.textContent = pct + '%';
-      if (pct >= 100) { clearInterval(timer); loader.classList.add('hidden'); if (callback) callback(); }
-    }, 50);
-  }
-
-  let streamInterval = null, streamRemaining = 600, streamActive = false;
-  function openStudioWithLoader() {
-    runUniqueLoader('studio', 'МОЯ СТУДИЯ И КАНАЛ', 'Запуск камер и неона...', () => openModal('modal-studio'));
-  }
-
-  function renderStudioShop() {
-    const items = [
-      { key: 'light', name: 'Неоновые софиты', icon: '🌈', price: 80 },
-      { key: 'pc', name: 'ПК с 3 мониторами', icon: '🖥️', price: 150 },
-      { key: 'chair', name: 'Кибер-кресло', icon: '💺', price: 120 },
-      { key: 'pet', name: 'Кот-стример', icon: '🐱', price: 200 }
-    ];
-    document.getElementById('studio-shop-list').innerHTML = items.map(it =>
-      '<div class="row-between" style="background:#F4F8FD;padding:10px;border-radius:14px;">' +
-        '<span><b>' + it.icon + ' ' + it.name + '</b></span>' +
-        (state.studioItems[it.key] ? '<span style="color:#27AE60;font-weight:800;">✓ Куплено</span>'
-          : '<button class="btn-gold" style="width:auto;padding:6px 12px;" onclick="buyStudio(\'' + it.key + '\',' + it.price + ',\'' + it.icon + '\')">🪙 ' + it.price + '</button>') +
-      '</div>'
-    ).join('');
-  }
-
-  function buyStudio(key, price, icon) {
-    if (state.coins < price) return showToast('Не хватает монет!');
-    state.coins -= price; state.studioItems[key] = true;
-    document.getElementById('item-' + key).textContent = icon;
-    saveState(); updateUI(); renderStudioShop();
-    showToast('Комната украшена! Монеты здесь не фармятся 🔥');
-  }
-
-  function likeOwnStudio() { state.likes++; saveState(); updateUI(); showToast('❤️ Лайк добавлен!'); }
-
-  function startStream10Min() {
-    if (streamActive) return;
-    streamActive = true; streamRemaining = 600;
-    document.getElementById('stream-idle').classList.add('hidden');
-    document.getElementById('stream-active').classList.remove('hidden');
-    streamInterval = setInterval(() => {
-      streamRemaining--; updateStreamUI();
-      if (Math.random() < 0.35) spawnBoostBtn();
-      if (streamRemaining <= 0) {
-        clearInterval(streamInterval); streamActive = false;
-        document.getElementById('stream-idle').classList.remove('hidden');
-        document.getElementById('stream-active').classList.add('hidden');
-        state.subs += 350; saveState(); updateUI();
-        showToast('🎉 Стрим завершён! +350 подписчиков!');
-      }
-    }, 1000);
-  }
-
-  function spawnBoostBtn() {
-    const layer = document.getElementById('boost-layer');
-    if (!layer || layer.children.length > 1) return;
-    const isX5 = Math.random() < 0.25;
-    const btn = document.createElement('button');
-    btn.className = 'boost-btn ' + (isX5 ? 'boost-x5' : 'boost-x2');
-    btn.textContent = isX5 ? 'x5' : 'x2';
-    btn.style.top = (Math.floor(Math.random() * 80) + 55) + 'px';
-    btn.style.left = (Math.floor(Math.random() * 230) + 20) + 'px';
-    btn.onclick = () => {
-      streamRemaining = Math.max(0, streamRemaining - (isX5 ? 90 : 30));
-      document.getElementById('stream-speed-badge').textContent = isX5 ? 'x5 🔥' : 'x2 ⚡';
-      showToast(isX5 ? '🔥 Ускорение x5 (-1:30)!' : '⚡ Ускорение x2 (-30 сек)!');
-      btn.remove(); updateStreamUI();
-    };
-    layer.appendChild(btn);
-    setTimeout(() => btn.remove(), isX5 ? 2500 : 4000);
-  }
-
-  function updateStreamUI() {
-    const m = Math.floor(streamRemaining / 60), s = streamRemaining % 60;
-    document.getElementById('stream-timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-    document.getElementById('stream-progress').style.width = (((600 - streamRemaining) / 600) * 100) + '%';
-  }
-
-  function createClan() {
-    const name = document.getElementById('new-clan-name').value.trim();
-    const tag = document.getElementById('new-clan-tag').value.trim().toUpperCase();
-    if (!name || !tag) return showToast('Введи название и тег!');
-    if (state.coins < 100) return showToast('Нужно 100 монет!');
-    state.coins -= 100; state.clan = { name, tag }; saveState(); updateUI();
-    document.getElementById('clan-create-view').classList.add('hidden');
-    document.getElementById('clan-dashboard-view').classList.remove('hidden');
-    document.getElementById('my-clan-title').textContent = name + ' [' + tag + ']';
-    document.getElementById('home-clan-title').textContent = name + ' [' + tag + ']';
-    showToast('Клан создан за 100 монет!');
-  }
-
-  function renderShop() {
-    document.getElementById('shop-emotions').innerHTML =
-      '<div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Эмоция «67» 🔥</b><br><button class="btn-gold" style="margin-top:6px;padding:6px;" onclick="buySimple(67)">🪙 67</button></div>' +
-      '<div style="background:#F4F8FD;padding:10px;border-radius:14px;text-align:center;"><b>Хакер 🥷</b><br><button class="btn-primary" style="margin-top:6px;padding:6px;" onclick="buyAvatar(120,\'🥷\')">🪙 120</button></div>';
-  }
-
-  function buySimple(p) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; saveState(); updateUI(); showToast('Куплено!'); }
-  function buyAvatar(p, ic) { if (state.coins < p) return showToast('Не хватает монет!'); state.coins -= p; state.avatar = ic; saveState(); updateUI(); showToast('Образ надет!'); }
-  function spinWheel() {
-    if (!state.wheelFree && state.coins < 50) return showToast('Не хватает монет!');
-    if (!state.wheelFree) state.coins -= 50;
-    state.wheelFree = false; state.coins += 100; saveState(); updateUI();
-    document.getElementById('spin-btn').textContent = 'Крутить за 🪙 50';
-    showToast('🎡 Выпало +100 монет!');
-  }
-  function claimTask(btn, c) { state.coins += c; btn.disabled = true; btn.textContent = '✓'; saveState(); updateUI(); showToast('+' + c + ' монет!'); }
-
-  function sendChatMsg() {
-    if (state.bannedIds.includes(state.id)) return showToast('🚫 Вы забанены в чате!');
-    const inp = document.getElementById('chat-input');
-    const text = inp.value.trim();
-    if (!text) return;
-    inp.value = '';
-    if (mqttClient && mqttClient.connected) {
-      mqttClient.publish('hypearena/chat', JSON.stringify({ nick: state.nick, id: state.id, text, isAdmin: state.isAdmin }));
-    } else appendChatMessage(state.nick, state.id, text, state.isAdmin);
-  }
-
-  function appendChatMessage(nick, id, text, isAdmin) {
-    const box = document.getElementById('chat-messages');
-    const div = document.createElement('div');
-    div.style.cssText = 'background:#F1F6FC;padding:8px 10px;border-radius:12px;';
-    const badge = isAdmin ? '<span class="admin-pill-btn" style="font-size:9px;padding:1px 5px;">ADMIN</span> ' : '';
-    div.innerHTML = badge + '<b>' + nick + '</b> <span style="color:#6C7F99;font-size:11px;">(' + id + ')</span>: ' + text;
-    box.appendChild(div); box.scrollTop = box.scrollHeight;
-  }
-
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    document.getElementById('tab-' + tab).classList.remove('hidden');
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('global-status').style.display = (tab === 'games') ? 'block' : 'none';
-  }
-
-  function switchTournSeg(m) {
-    document.getElementById('seg-tourn').classList.toggle('active', m === 'tourn');
-    document.getElementById('seg-top').classList.toggle('active', m === 'top');
-    document.getElementById('view-tourn').classList.toggle('hidden', m !== 'tourn');
-    document.getElementById('view-top').classList.toggle('hidden', m !== 'top');
-  }
-
-  function openModal(id) { document.getElementById(id).classList.add('open'); }
-  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-  function showToast(msg) {
-    const t = document.createElement('div');
-    t.textContent = msg;
-    Object.assign(t.style, {
-      position: 'fixed',
-      bottom: '90px',
-      left: '50%',
-      transform: 'translateX(-50%)',
-      background: '#1E1D2B',
-      color: '#fff',
-      padding: '10px 16px',
-      borderRadius: '14px',
-      fontSize: '13px',
-      fontWeight: '700',
-      zIndex: 350
-    });
-    document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2200);
-  }
-
-  let currentGame = '', lobbyTimer = null;
-
-  function launchGame(game) {
-    currentGame = game;
-    if (game === 'goalrush') {
-      runUniqueLoader('goal', 'GOALRUSH ARENA', 'Загрузка стадиона...', () => {
-        state.cups += 5;
-        state.coins += 30;
-        saveState();
-        updateUI();
-        renderGloryRoad();
-        window.open('https://github.io', '_blank');
-      });
-      return;
-    }
-    const map = {
-      seabattle: ['sea', 'МОРСКОЙ БОЙ', 'Запуск радара флота...'],
-      territory: ['land', 'ЗАХВАТ ТЕРРИТОРИИ', 'Сканирование карты кланов...'],
-      cards: ['cards', 'КАРТЫ 4×', 'Тасовка колоды...']
-    };
-    const cfg = map[game];
-    runUniqueLoader(cfg[0], cfg[1], cfg[2], () => {
-      document.getElementById('gp-title').textContent = cfg[1];
-      document.getElementById('gp-lobby').classList.remove('hidden');
-      document.getElementById('gp-arena').classList.add('hidden');
-      openModal('modal-gameplay');
-      let sec = 5;
-      clearInterval(lobbyTimer);
-      lobbyTimer = setInterval(() => {
-        sec--;
-        document.getElementById('gp-lobby-timer').textContent = 'Старт через ' + sec + ' с • кого не найдём — сыграют боты';
-        if (sec <= 0) forceStartMatch();
-      }, 1000);
-    });
-  }
-
-  function forceStartMatch() {
-    clearInterval(lobbyTimer);
-    document.getElementById('gp-lobby').classList.add('hidden');
-    document.getElementById('gp-arena').classList.remove('hidden');
-    const box = document.getElementById('gp-board-container');
-    let score = 0;
-    document.getElementById('gp-score').textContent = '0 / 3';
-    box.innerHTML = '<div class="board-grid" id="mini-grid"></div>';
-    const grid = document.getElementById('mini-grid');
-    for (let i = 0; i < 18; i++) {
-      const c = document.createElement('div');
-      c.className = 'board-cell';
-      c.textContent = currentGame === 'seabattle' ? '🌊' : (currentGame === 'cards' ? '🂠' : '⬜');
-      c.onclick = () => {
-        if (c.dataset.ok) return;
-        c.dataset.ok = '1';
-        c.textContent = '⭐';
-        score++;
-        document.getElementById('gp-score').textContent = score + ' / 3';
-        if (score >= 3) {
-          state.cups += 5;
-          state.coins += 40;
-          saveState();
-          updateUI();
-          renderGloryRoad();
-          closeModal('modal-gameplay');
-          showToast('🏆 Победа! +5 к рейтингу и +40 🪙!');
-        }
-      };
-      grid.appendChild(c);
-    }
-  }
-
-  function exitGame() {
-    clearInterval(lobbyTimer);
-    closeModal('modal-gameplay');
-  }
+/* ЗАПУСК ПРИЛОЖЕНИЯ */
+initMQTT();
+if (user && user.nick) {
+  document.getElementById('auth-screen').style.display = 'none';
+  renderAllUI();
+  buildTournamentHub();
+}
 </script>
 </body>
 </html>
